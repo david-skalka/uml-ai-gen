@@ -18,8 +18,7 @@
               Width="220"
               BorderBrush="{DynamicResource CardBorderBrush}"
               BorderThickness="0,0,1,0"
-              Padding="12,16"
-              IsVisible="{Binding IsAuthenticated}">
+              Padding="12,16">
         <u:NavMenu IsHorizontalCollapsed="False">
           <u:NavMenu.Header>
             <TextBlock Text="Todo App"
