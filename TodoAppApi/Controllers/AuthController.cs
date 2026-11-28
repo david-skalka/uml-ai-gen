@@ -65,4 +65,5 @@ public class LoginRequest
     [Required] public string Password { get; set; } = "";
 }
 
+// ReSharper disable NotAccessedPositionalProperty.Global — JSON response DTO
 public record LoginResponse(string Token, string Login, string Role);
