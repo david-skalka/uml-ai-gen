@@ -1,16 +1,15 @@
-using System.Reactive;
+using System.Net;
 using CommunityToolkit.Mvvm.ComponentModel;
-using TodoApp.Api;
+using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
-using TodoApp.Utils;
-using TodoListModel = TodoApp.Api.TodoList;
+using Refit;
 
 namespace TodoApp.ViewModels.TodoList;
 
 public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
 {
-    private readonly IClient _api;
+    private readonly ITodoAppApi _api;
 
     [ObservableProperty] private string _description = string.Empty;
 
@@ -21,35 +20,30 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
     [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
 
     public DialogTodoListEditViewModel(
-        IClient api,
-        IErrorHandlerService errorHandlerService,
-        ICommandFactory commandFactory)
-        : base(errorHandlerService)
+        ITodoAppApi api,
+        CommandFactory commandFactory)
     {
         _api = api;
 
-        var ui = AvaloniaScheduler.Instance;
-
         SaveCommand = commandFactory.CreateFromTask(SaveAsync, nameof(DialogTodoListEditViewModel),
-            nameof(SaveCommand), ui);
-
+            nameof(SaveCommand));
         CancelCommand = commandFactory.Create(Cancel, nameof(DialogTodoListEditViewModel),
-            nameof(CancelCommand), ui);
+            nameof(CancelCommand));
     }
 
-    public RxCommand<Unit, Unit> SaveCommand { get; }
+    public IAsyncRelayCommand SaveCommand { get; }
 
-    public RxCommand<Unit, Unit> CancelCommand { get; }
+    public IRelayCommand CancelCommand { get; }
 
     public override void OnDialogOpened(IDialogParameters parameters)
     {
-        var item = parameters.GetValue<TodoListModel>("item");
+        var item = parameters.GetValue<TodoListDto>("item");
 
         _id = item.Id;
 
         Name = item.Name;
 
-        Description = item.Description ?? string.Empty;
+        Description = item.Description;
 
         ValidationErrors = [];
     }
@@ -68,7 +62,7 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
 
             if (_id == 0)
             {
-                var created = await _api.TodoListsCreateAsync(new TodoListModel
+                var created = await _api.TodoListsCreateAsync(new TodoListDto
                 {
                     Name = trimmedName, Description = trimmedDescription
                 });
@@ -77,7 +71,7 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
             }
             else
             {
-                var updated = await _api.TodoListsUpdateAsync(new TodoListModel
+                var updated = await _api.TodoListsUpdateAsync(new TodoListDto
                 {
                     Id = _id, Name = trimmedName, Description = trimmedDescription
                 });
@@ -87,9 +81,9 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
 
             CloseDialog(result);
         }
-        catch (ApiException ex) when (ex.StatusCode == 400)
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
-            ValidationErrors = ex.GetValidationErrors();
+            ValidationErrors = ex.Get400Error();
         }
     }
 

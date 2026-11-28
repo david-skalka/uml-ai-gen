@@ -1,28 +1,25 @@
 using System.Collections.ObjectModel;
-using System.Reactive;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using TodoApp.Api;
+using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Dialogs;
 using TodoApp.Views.TodoList;
-using TodoListModel = TodoApp.Api.TodoList;
 
 namespace TodoApp.ViewModels.TodoList;
 
-public partial class TodoListPageViewModel : ViewModelBase, INavigationAware
+public partial class TodoListPageViewModel : ObservableObject, INavigationAware
 {
-    private readonly IClient _api;
-    private readonly IAppDialogService _dialogService;
+    private readonly ITodoAppApi _api;
+    private readonly AppOverlayDialogService _dialogService;
 
-    [ObservableProperty] private TodoListModel? _selectedItem;
+    [ObservableProperty] private TodoListDto? _selectedItem;
 
     public TodoListPageViewModel(
-        IClient api,
-        IAppDialogService dialogService,
-        IErrorHandlerService errorHandlerService,
-        ICommandFactory commandFactory)
-        : base(errorHandlerService)
+        ITodoAppApi api,
+        AppOverlayDialogService dialogService,
+        CommandFactory commandFactory)
     {
         _api = api;
         _dialogService = dialogService;
@@ -34,23 +31,22 @@ public partial class TodoListPageViewModel : ViewModelBase, INavigationAware
         EditCommand = commandFactory.CreateFromTask(EditAsync, nameof(TodoListPageViewModel), nameof(EditCommand),
             canEditOrDelete, ui);
         DeleteCommand = commandFactory.CreateFromTask(DeleteAsync, nameof(TodoListPageViewModel),
-            nameof(DeleteCommand),
-            canEditOrDelete, ui);
+            nameof(DeleteCommand), canEditOrDelete, ui);
         GroupByNameCommand = commandFactory.CreateFromTask(GroupByNameAsync, nameof(TodoListPageViewModel),
             nameof(GroupByNameCommand), ui);
     }
 
-    public ObservableCollection<TodoListModel> Items { get; } = [];
+    public ObservableCollection<TodoListDto> Items { get; } = [];
 
-    public ObservableCollection<GroupByNameOutput> GroupByNameResults { get; } = [];
+    public ObservableCollection<GroupByNameOutputDto> GroupByNameResults { get; } = [];
 
-    public RxCommand<Unit, Unit> NewCommand { get; }
+    public IAsyncRelayCommand NewCommand { get; }
 
-    public RxCommand<Unit, Unit> EditCommand { get; }
+    public IAsyncRelayCommand EditCommand { get; }
 
-    public RxCommand<Unit, Unit> DeleteCommand { get; }
+    public IAsyncRelayCommand DeleteCommand { get; }
 
-    public RxCommand<Unit, Unit> GroupByNameCommand { get; }
+    public IAsyncRelayCommand GroupByNameCommand { get; }
 
     public void OnNavigatedTo(NavigationContext navigationContext) => _ = LoadAsync();
 
@@ -63,10 +59,13 @@ public partial class TodoListPageViewModel : ViewModelBase, INavigationAware
     private async Task LoadAsync()
     {
         var items = await _api.TodoListsGetAllAsync();
-        SelectedItem = null;
-        Items.Clear();
-        foreach (var item in items)
-            Items.Add(item);
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            SelectedItem = null;
+            Items.Clear();
+            foreach (var item in items)
+                Items.Add(item);
+        });
     }
 
     private async Task NewAsync()
@@ -74,7 +73,7 @@ public partial class TodoListPageViewModel : ViewModelBase, INavigationAware
         await _dialogService.ShowAsync<DialogTodoListEditView, DialogTodoListEditViewModel>(
             new DialogParameters
             {
-                { "item", new TodoListModel { Id = 0, Name = string.Empty, Description = string.Empty } }
+                { "item", new TodoListDto { Id = 0, Name = string.Empty, Description = string.Empty } }
             });
         await LoadAsync();
     }
@@ -112,7 +111,7 @@ public partial class TodoListPageViewModel : ViewModelBase, INavigationAware
         if (dialogResult.Result != ButtonResult.OK)
             return;
 
-        var results = dialogResult.Parameters.GetValue<ObservableCollection<GroupByNameOutput>>("results");
+        var results = dialogResult.Parameters.GetValue<ObservableCollection<GroupByNameOutputDto>>("results");
 
         GroupByNameResults.Clear();
         foreach (var result in results)
