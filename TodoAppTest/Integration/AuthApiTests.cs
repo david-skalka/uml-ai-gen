@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using TodoAppTest.Integration.Infrastructure;
 
 namespace TodoAppTest.Integration;
 
