@@ -21,7 +21,7 @@ public sealed partial class DialogGroupByNameViewModel : DialogViewModelBase
         RunCommand = commandFactory.CreateFromTask(RunAsync, nameof(DialogGroupByNameViewModel),
             nameof(RunCommand));
         CancelCommand = commandFactory.Create(Cancel, nameof(DialogGroupByNameViewModel),
-            nameof(CancelCommand));
+            nameof(CancelCommand), false);
     }
 
     public IAsyncRelayCommand RunCommand { get; }
