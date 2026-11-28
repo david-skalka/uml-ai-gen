@@ -181,9 +181,7 @@ public sealed class E2EFlow : IAsyncDisposable
         where TView : Control
         where TVm : class
     {
-        public TView Control { get; } = control;
-
-        public TVm Vm => (TVm)Control.DataContext!;
+        private TView Control { get; } = control;
 
         public Task Fill(Expression<Func<TVm, object?>> bound, string text)
         {
