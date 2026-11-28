@@ -13,7 +13,7 @@ public partial class LoginPageViewModel : ObservableObject
     private readonly ITodoAppApi _api;
     private readonly IdentityService _identity;
     private readonly MessageBus _messageBus;
-    private readonly AppNavigator _navigator;
+    private readonly IRegionManager _regionManager;
 
     [ObservableProperty] private string _loginName = "";
 
@@ -25,13 +25,13 @@ public partial class LoginPageViewModel : ObservableObject
         ITodoAppApi api,
         IdentityService identity,
         MessageBus messageBus,
-        AppNavigator navigator,
+        IRegionManager regionManager,
         CommandFactory commandFactory)
     {
         _api = api;
         _identity = identity;
         _messageBus = messageBus;
-        _navigator = navigator;
+        _regionManager = regionManager;
 
         LoginCommand = commandFactory.CreateFromTask(
             LoginAsync,
@@ -55,7 +55,7 @@ public partial class LoginPageViewModel : ObservableObject
             _identity.Set(response.Token, response.Login, response.Role);
             _messageBus.SendMessage(new AuthChangedMessage());
             Password = "";
-            _navigator.Navigate(nameof(HomePageView));
+            _regionManager.RequestNavigate(RegionNames.ContentRegion, nameof(HomePageView));
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {

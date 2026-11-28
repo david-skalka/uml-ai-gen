@@ -10,25 +10,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly IDisposable _authSubscription;
     private readonly IdentityService _identity;
-    private readonly AppNavigator _navigator;
+    private readonly IRegionManager _regionManager;
 
     [ObservableProperty] private bool _isAuthenticated;
 
     [ObservableProperty] private string? _role;
 
     public MainWindowViewModel(
-        AppNavigator navigator,
+        IRegionManager regionManager,
         IdentityService identity,
         MessageBus messageBus,
         CommandFactory commandFactory)
     {
-        _navigator = navigator;
+        _regionManager = regionManager;
         _identity = identity;
         _authSubscription = messageBus.Listen<AuthChangedMessage>()
             .Subscribe(_ => SyncAuth());
 
         NavigateCommand = commandFactory.Create<string>(
-            _navigator.Navigate,
+            Navigate,
             nameof(MainWindowViewModel),
             nameof(NavigateCommand),
             false);
@@ -46,6 +46,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public IRelayCommand LogoutCommand { get; }
 
+    private void Navigate(string viewName) =>
+        _regionManager.RequestNavigate(RegionNames.ContentRegion, viewName);
+
     private void SyncAuth()
     {
         IsAuthenticated = _identity.IsAuthenticated;
@@ -56,7 +59,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         _identity.Clear();
         SyncAuth();
-        _navigator.Navigate(nameof(LoginPageView));
+        Navigate(nameof(LoginPageView));
     }
 
     public void Dispose() => _authSubscription.Dispose();
