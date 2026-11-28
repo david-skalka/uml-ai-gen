@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using TodoAppApi.Models;
-using TodoAppTest.Integration.Infrastructure;
 using TodoAppTest.Integration.Seeders;
 
 namespace TodoAppTest.Integration;
