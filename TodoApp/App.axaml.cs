@@ -38,7 +38,7 @@ public class App : PrismApplication
         ApplicationLifetime = applicationLifetime;
     }
 
-    public Control? Shell { get; protected set; }
+    public Control? Shell { get; private set; }
 
     public override void Initialize()
     {
