@@ -96,11 +96,6 @@ public class App : PrismApplication
         containerRegistry.RegisterSingleton<ITodoAppApi>(_ =>
             RestService.ForGenerated<ITodoAppApi>(http, refit));
 
-        containerRegistry.RegisterSingleton<AppNavigator>(c =>
-            new AppNavigator(
-                c.Resolve<IRegionManager>(),
-                c.Resolve<IdentityService>()));
-
         containerRegistry.RegisterUrsaDialogService();
         containerRegistry.RegisterUrsaDialogView<DialogNotificationView>(nameof(DialogNotificationView));
         containerRegistry.RegisterUrsaDialogView<DialogLoadingView>(nameof(DialogLoadingView));
@@ -132,7 +127,7 @@ public class App : PrismApplication
 
         containerRegistry.RegisterSingleton<MainWindowViewModel>(c =>
             new MainWindowViewModel(
-                c.Resolve<AppNavigator>(),
+                c.Resolve<IRegionManager>(),
                 c.Resolve<IdentityService>(),
                 c.Resolve<MessageBus>(),
                 c.Resolve<CommandFactory>()));
@@ -142,7 +137,7 @@ public class App : PrismApplication
                 c.Resolve<ITodoAppApi>(),
                 c.Resolve<IdentityService>(),
                 c.Resolve<MessageBus>(),
-                c.Resolve<AppNavigator>(),
+                c.Resolve<IRegionManager>(),
                 c.Resolve<CommandFactory>()));
 
         containerRegistry.RegisterSingleton<HomePageViewModel>(_ => new HomePageViewModel());
