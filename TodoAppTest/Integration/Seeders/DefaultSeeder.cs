@@ -67,7 +67,12 @@ public class DefaultSeeder : ISeeder
         {
             var entityType = dbContext.Model.FindEntityType(table);
             if (entityType != null)
+            {
+                // Table name comes from EF model metadata, not user input.
+#pragma warning disable EF1003
                 dbContext.Database.ExecuteSqlRaw("DELETE FROM \"" + entityType.GetTableName() + "\"");
+#pragma warning restore EF1003
+            }
         }
     }
 
