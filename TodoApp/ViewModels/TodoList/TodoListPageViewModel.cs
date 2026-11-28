@@ -27,13 +27,13 @@ public partial class TodoListPageViewModel : ObservableObject, INavigationAware
         var ui = AvaloniaScheduler.Instance;
         var canEditOrDelete = this.ObservePropertyNotNull(x => x.SelectedItem);
 
-        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(TodoListPageViewModel), nameof(NewCommand), ui);
+        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(TodoListPageViewModel), nameof(NewCommand));
         EditCommand = commandFactory.CreateFromTask(EditAsync, nameof(TodoListPageViewModel), nameof(EditCommand),
             canEditOrDelete, ui);
         DeleteCommand = commandFactory.CreateFromTask(DeleteAsync, nameof(TodoListPageViewModel),
             nameof(DeleteCommand), canEditOrDelete, ui);
         GroupByNameCommand = commandFactory.CreateFromTask(GroupByNameAsync, nameof(TodoListPageViewModel),
-            nameof(GroupByNameCommand), ui);
+            nameof(GroupByNameCommand));
     }
 
     public ObservableCollection<TodoListDto> Items { get; } = [];

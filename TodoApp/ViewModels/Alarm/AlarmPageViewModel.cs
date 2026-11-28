@@ -27,7 +27,7 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
         var ui = AvaloniaScheduler.Instance;
         var canEditOrDelete = this.ObservePropertyNotNull(x => x.SelectedItem);
 
-        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand), ui);
+        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand));
         EditCommand = commandFactory.CreateFromTask(EditAsync, nameof(AlarmPageViewModel), nameof(EditCommand),
             canEditOrDelete, ui);
         DeleteCommand = commandFactory.CreateFromTask(DeleteAsync, nameof(AlarmPageViewModel), nameof(DeleteCommand),
