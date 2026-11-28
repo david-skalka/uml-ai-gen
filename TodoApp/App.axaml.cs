@@ -1,8 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using Prism.DryIoc;
 using Refit;
 using TodoApp.Infrastructure;
@@ -30,20 +30,14 @@ namespace TodoApp;
 public class App : PrismApplication
 {
     private readonly AppOptions _appOptions;
-    private readonly IdentityService? _presetIdentity;
-    private readonly HttpMessageHandler? _testHandler;
 
-    public App(
-        AppOptions appOptions,
-        IApplicationLifetime? applicationLifetime,
-        IdentityService? presetIdentity = null,
-        HttpMessageHandler? testHandler = null)
+    public App(AppOptions appOptions, IApplicationLifetime? applicationLifetime)
     {
         _appOptions = appOptions;
-        _presetIdentity = presetIdentity;
-        _testHandler = testHandler;
         ApplicationLifetime = applicationLifetime;
     }
+
+    public Control? Shell { get; protected set; }
 
     public override void Initialize()
     {
@@ -55,6 +49,7 @@ public class App : PrismApplication
     {
         var window = Container.Resolve<MainWindow>();
         window.DataContext = Container.Resolve<MainWindowViewModel>();
+        Shell = window;
         return window;
     }
 
@@ -69,12 +64,9 @@ public class App : PrismApplication
 
         containerRegistry.RegisterInstance(new MessageBus());
 
-        var identity = _presetIdentity ?? new IdentityService();
+        var identity = new IdentityService();
         containerRegistry.RegisterInstance(identity);
-        var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity)
-        {
-            InnerHandler = _testHandler ?? new HttpClientHandler()
-        });
+        var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity));
         containerRegistry.RegisterInstance(http);
 
         var refitSettings = new RefitSettings
