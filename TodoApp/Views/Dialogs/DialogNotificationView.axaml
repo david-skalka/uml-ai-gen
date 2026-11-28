@@ -1,49 +1,39 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TodoApp.ViewModels.Dialogs"
+             xmlns:controls="using:TodoApp.Controls"
              xmlns:components="using:TodoApp.Views.Components"
              x:Class="TodoApp.Views.Dialogs.DialogNotificationView"
              x:Name="Root"
              x:DataType="vm:DialogNotificationViewModel"
              Background="Transparent">
+  <controls:DialogWrapper Title="{Binding Title}" PreferredMaxWidth="560">
+    <controls:DialogWrapper.Footer>
+      <ItemsControl ItemsSource="{Binding Buttons}"
+                    HorizontalAlignment="Right">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DialogButton">
+            <Button Content="{Binding Label}"
+                    Classes="Tertiary"
+                    Margin="8,0,0,0"
+                    Command="{Binding #Root.((vm:DialogNotificationViewModel)DataContext).ClickButtonCommand, FallbackValue={x:Null}}"
+                    CommandParameter="{Binding Result}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </controls:DialogWrapper.Footer>
 
-  <Grid MinWidth="400"
-        MaxWidth="800"
-        Margin="24"
-        RowDefinitions="*, Auto"
-        RowSpacing="16">
-    <ScrollViewer Grid.Row="0"
-                  VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Spacing="12">
-        <TextBlock Text="{Binding Title}"
-                   FontSize="16"
-                   FontWeight="SemiBold"
-                   TextWrapping="Wrap" />
-        <TextBlock Text="{Binding Message}"
-                   TextWrapping="Wrap"
-                   IsVisible="{Binding !HasErrors}" />
-        <components:ValidationErrorsView Errors="{Binding Errors}" />
-      </StackPanel>
-    </ScrollViewer>
-
-    <ItemsControl Grid.Row="1"
-                  ItemsSource="{Binding Buttons}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal"
-                      HorizontalAlignment="Right"
-                      Spacing="8" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:DialogButton">
-          <Button Content="{Binding Label}"
-                  Classes="Tertiary"
-                  Command="{Binding #Root.((vm:DialogNotificationViewModel)DataContext).ClickButtonCommand, FallbackValue={x:Null}}"
-                  CommandParameter="{Binding Result}" />
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-  </Grid>
+    <Grid>
+      <TextBlock Text="{Binding Message}"
+                 TextWrapping="Wrap"
+                 IsVisible="{Binding !HasErrors}" />
+      <components:ValidationErrorsView Errors="{Binding Errors}"
+                                       IsVisible="{Binding HasErrors}" />
+    </Grid>
+  </controls:DialogWrapper>
 </UserControl>
