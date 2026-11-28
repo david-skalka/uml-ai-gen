@@ -60,9 +60,11 @@ public class AuthController(UserService users, IOptions<JwtOptions> jwt) : Contr
 
 public class LoginRequest
 {
+    // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
     [Required] public string Login { get; set; } = "";
 
     [Required] public string Password { get; set; } = "";
+    // ReSharper restore AutoPropertyCanBeMadeGetOnly.Global
 }
 
 // ReSharper disable NotAccessedPositionalProperty.Global — JSON response DTO
