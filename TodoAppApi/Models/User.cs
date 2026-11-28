@@ -4,7 +4,7 @@ namespace TodoAppApi.Models;
 
 public class User
 {
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     [Required] public string Login { get; set; } = "";
 
