@@ -1,0 +1,69 @@
+using System.Net;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using TodoApp.Infrastructure;
+using TodoApp.Services;
+using TodoApp.Views.Home;
+using Refit;
+
+namespace TodoApp.ViewModels.Login;
+
+public partial class LoginPageViewModel : ObservableObject
+{
+    private readonly ITodoAppApi _api;
+    private readonly IdentityService _identity;
+    private readonly MessageBus _messageBus;
+    private readonly AppNavigator _navigator;
+
+    [ObservableProperty] private string _loginName = "";
+
+    [ObservableProperty] private string _password = "";
+
+    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+
+    public LoginPageViewModel(
+        ITodoAppApi api,
+        IdentityService identity,
+        MessageBus messageBus,
+        AppNavigator navigator,
+        CommandFactory commandFactory)
+    {
+        _api = api;
+        _identity = identity;
+        _messageBus = messageBus;
+        _navigator = navigator;
+
+        LoginCommand = commandFactory.CreateFromTask(
+            LoginAsync,
+            nameof(LoginPageViewModel),
+            nameof(LoginCommand));
+    }
+
+    public IAsyncRelayCommand LoginCommand { get; }
+
+    private async Task LoginAsync()
+    {
+        ValidationErrors = [];
+
+        try
+        {
+            var response = await _api.LoginAsync(new LoginRequestDto
+            {
+                Login = LoginName,
+                Password = Password
+            });
+            _identity.Set(response.Token, response.Login, response.Role);
+            _messageBus.SendMessage(new AuthChangedMessage());
+            Password = "";
+            _navigator.Navigate(nameof(HomePageView));
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            ValidationErrors = ["Invalid credentials"];
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
+        {
+            ValidationErrors = ex.Get400Error();
+        }
+    }
+}

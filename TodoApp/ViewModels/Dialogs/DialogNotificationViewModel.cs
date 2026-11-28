@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using System.Reactive;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Irihi.Avalonia.Shared.Contracts;
 using TodoApp.Infrastructure;
 
@@ -27,14 +27,14 @@ public sealed partial class DialogNotificationViewModel : ObservableObject, IDia
 
     [ObservableProperty] private string _title = string.Empty;
 
-    public DialogNotificationViewModel(ICommandFactory commandFactory)
+    public DialogNotificationViewModel(CommandFactory commandFactory)
     {
         RequestClose = default!;
         ClickButtonCommand = commandFactory.Create<ButtonResult>(ClickButton, nameof(DialogNotificationViewModel),
-            nameof(ClickButtonCommand), AvaloniaScheduler.Instance);
+            nameof(ClickButtonCommand), false);
     }
 
-    public RxCommand<ButtonResult, Unit> ClickButtonCommand { get; }
+    public IRelayCommand<ButtonResult> ClickButtonCommand { get; }
 
     public DialogCloseListener RequestClose { get; }
 
@@ -46,10 +46,7 @@ public sealed partial class DialogNotificationViewModel : ObservableObject, IDia
 
     public void Close() => CloseDialog(new DialogResult(ButtonResult.Cancel));
 
-    public bool CanCloseDialog()
-    {
-        return true;
-    }
+    public bool CanCloseDialog() => true;
 
     public void OnDialogClosed()
     {

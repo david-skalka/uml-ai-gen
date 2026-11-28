@@ -1,10 +1,9 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Irihi.Avalonia.Shared.Contracts;
-using TodoApp.Services;
 
 namespace TodoApp.ViewModels;
 
-public abstract class DialogViewModelBase(IErrorHandlerService errorHandlerService)
-    : ViewModelBase(errorHandlerService), IDialogAware, IDialogContext
+public abstract class DialogViewModelBase : ObservableObject, IDialogAware, IDialogContext
 {
     private EventHandler<object?>? _dialogRequestClose;
 
