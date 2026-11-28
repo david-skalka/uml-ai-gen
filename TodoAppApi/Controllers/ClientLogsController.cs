@@ -39,5 +39,7 @@ public class ClientLogEntry
 
     [Required] public string Message { get; set; } = "";
 
-    public string? ErrorObject { get; set; }
+    // Set by JSON deserialization from the client ApiLogSink.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
+    public string? ErrorObject { get; init; }
 }
