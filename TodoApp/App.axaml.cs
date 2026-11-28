@@ -66,7 +66,10 @@ public class App : PrismApplication
 
         var identity = new IdentityService();
         containerRegistry.RegisterInstance(identity);
-        var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity));
+        var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity)
+        {
+            InnerHandler = new HttpClientHandler()
+        });
         containerRegistry.RegisterInstance(http);
 
         var refit = RefitSettings.CamelCase().UseJsonContext(TodoAppJsonContext.Default);

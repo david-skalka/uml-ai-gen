@@ -8,7 +8,7 @@ namespace TodoApp.Services;
 [ExcludeFromCodeCoverage]
 public class ErrorHandlerService(AppOverlayDialogService dialogService, ILogger<ErrorHandlerService> logger)
 {
-    public async Task Handle(Exception ex)
+    public async Task HandleAsync(Exception ex)
     {
         if (ex is ApiException { StatusCode: System.Net.HttpStatusCode.BadRequest } apiException)
         {

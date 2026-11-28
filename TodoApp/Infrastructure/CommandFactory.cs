@@ -99,7 +99,7 @@ public class CommandFactory(
             catch (Exception ex)
             {
                 LogFault(ex, viewModelName, commandName, stopwatch);
-                _ = errorHandler.Handle(ex);
+                _ = errorHandler.HandleAsync(ex);
             }
             finally
             {
@@ -129,7 +129,7 @@ public class CommandFactory(
             catch (Exception ex)
             {
                 LogFault(ex, viewModelName, commandName, stopwatch, parameter);
-                _ = errorHandler.Handle(ex);
+                _ = errorHandler.HandleAsync(ex);
             }
             finally
             {
@@ -158,7 +158,7 @@ public class CommandFactory(
             catch (Exception ex)
             {
                 LogFault(ex, viewModelName, commandName, stopwatch);
-                await errorHandler.Handle(ex);
+                await errorHandler.HandleAsync(ex);
             }
         };
     }
@@ -184,7 +184,7 @@ public class CommandFactory(
             catch (Exception ex)
             {
                 LogFault(ex, viewModelName, commandName, stopwatch, parameter);
-                await errorHandler.Handle(ex);
+                await errorHandler.HandleAsync(ex);
             }
         };
     }
