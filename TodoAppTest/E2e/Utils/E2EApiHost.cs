@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
+using Microsoft.Extensions.DependencyInjection;
+using Refit;
 using TodoApp;
-using TodoApp.Api;
 using TodoApp.Infrastructure;
+using TodoApp.Services;
 using TodoAppApi;
 using TodoAppTest.Integration.Infrastructure;
 
@@ -14,29 +16,22 @@ namespace TodoAppTest.E2e.Utils;
 public static class E2EApiHost
 {
     public static CustomWebApplicationFactory<Program> ApiFactory { get; private set; } = null!;
-    public static Client ApiClient { get; private set; } = null!;
+    public static IdentityService Identity { get; } = new();
+    public static HttpMessageHandler ApiHandler { get; private set; } = null!;
     public static AppOptions Options { get; private set; } = null!;
 
     public static void Create()
     {
         var apiFactory = new CustomWebApplicationFactory<Program>();
 
-        var handler = new JHipsterResponseHandler
-        {
-            InnerHandler = apiFactory.Server.CreateHandler()
-        };
+        apiFactory.Services.GetRequiredService<TestAuthHandlerUserProvider>()
+            .SetUser("admin", ["Admin"]);
+        Identity.Set("e2e", "admin", "Admin");
 
         const string apiUrl = "http://localhost";
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = apiFactory.ClientOptions.BaseAddress
-        };
-
+        ApiHandler = apiFactory.Server.CreateHandler();
         var options = new AppOptions { ApiUrl = apiUrl };
-        var apiClient = new Client(apiUrl.TrimEnd('/'), httpClient);
-
         ApiFactory = apiFactory;
-        ApiClient = apiClient;
         Options = options;
     }
 
@@ -47,7 +42,11 @@ public static class E2EApiHost
 public static class AvalaniaInitializer
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
-        .Configure(() => new App(E2EApiHost.Options, E2EApiHost.ApiClient, new ClassicDesktopStyleApplicationLifetime()))
+        .Configure(() => new App(
+            E2EApiHost.Options,
+            new ClassicDesktopStyleApplicationLifetime(),
+            E2EApiHost.Identity,
+            E2EApiHost.ApiHandler))
         .WithInterFont()
         .LogToTrace()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true });

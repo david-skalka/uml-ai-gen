@@ -7,6 +7,7 @@ using TodoApp.ViewModels.Shell;
 using TodoApp.Views.Shell;
 using TodoApp.Views.TodoList;
 using TodoAppApi;
+using TodoAppTest.Integration.Infrastructure;
 using TodoAppTest.Integration.Seeders;
 
 namespace TodoAppTest.E2e.Utils;
@@ -19,6 +20,8 @@ public abstract class E2ETestBase
     [SetUp]
     public void SetUp()
     {
+        E2EApiHost.ApiFactory.Services.GetRequiredService<TestAuthHandlerUserProvider>()
+            .SetUser("admin", ["Admin"]);
         ApplySeederIfRequested();
         MainWindow = Open();
         Dispatcher.UIThread.RunJobs();
