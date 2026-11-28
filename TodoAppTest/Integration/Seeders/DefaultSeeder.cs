@@ -85,12 +85,5 @@ public class DefaultSeeder : ISeeder
         });
     }
 
-    private List<object> GetAll()
-    {
-        var all = new List<object>();
-        all.AddRange(Users);
-        all.AddRange(TodoLists);
-        all.AddRange(Alarms);
-        return all;
-    }
+    private List<object> GetAll() => [..Users, ..TodoLists, ..Alarms];
 }
