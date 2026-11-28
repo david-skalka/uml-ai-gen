@@ -8,7 +8,7 @@ namespace TodoAppApi.Services;
 
 public class UserService(ApplicationDbContext db, IOptions<UserSettings> userSettings)
 {
-    public User Validate(string login, string password)
+    public User? Validate(string login, string password)
     {
         var user = db.Users
             .AsEnumerable()
