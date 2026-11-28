@@ -11,7 +11,7 @@ namespace TodoApp.Services;
 /// </summary>
 public sealed class LoadingService(AppOverlayDialogService dialogService, MessageBus messageBus)
 {
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private int _depth;
 
     public void Show()
@@ -52,16 +52,4 @@ public sealed class LoadingService(AppOverlayDialogService dialogService, Messag
         }
     }
 
-    public async Task<T> RunInLoadingAsync<T>(Func<Task<T>> action)
-    {
-        Show();
-        try
-        {
-            return await action();
-        }
-        finally
-        {
-            Hide();
-        }
-    }
 }
