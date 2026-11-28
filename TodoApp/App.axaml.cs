@@ -69,12 +69,9 @@ public class App : PrismApplication
         var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity));
         containerRegistry.RegisterInstance(http);
 
-        var refitSettings = new RefitSettings
-        {
-            ContentSerializer = new SystemTextJsonContentSerializer(TodoAppJsonContext.Default.Options)
-        };
+        var refit = RefitSettings.CamelCase().UseJsonContext(TodoAppJsonContext.Default);
         containerRegistry.RegisterSingleton<ITodoAppApi>(_ =>
-            RestService.For<ITodoAppApi>(http, refitSettings));
+            RestService.ForGenerated<ITodoAppApi>(http, refit));
 
         containerRegistry.RegisterSingleton<AppNavigator>(c =>
             new AppNavigator(
@@ -83,6 +80,7 @@ public class App : PrismApplication
 
         containerRegistry.RegisterUrsaDialogService();
         containerRegistry.RegisterUrsaDialogView<DialogNotificationView>(nameof(DialogNotificationView));
+        containerRegistry.RegisterUrsaDialogView<DialogLoadingView>(nameof(DialogLoadingView));
         containerRegistry.RegisterUrsaDialogView<DialogTodoListEditView>(nameof(DialogTodoListEditView));
         containerRegistry.RegisterUrsaDialogView<DialogGroupByNameView>(nameof(DialogGroupByNameView));
         containerRegistry.RegisterUrsaDialogView<DialogAlarmEditView>(nameof(DialogAlarmEditView));
@@ -98,7 +96,10 @@ public class App : PrismApplication
                 c.Resolve<AppOverlayDialogService>(),
                 c.Resolve<ILogger<ErrorHandlerService>>()));
 
-        containerRegistry.RegisterSingleton<LoadingService>(_ => new LoadingService());
+        containerRegistry.RegisterSingleton<LoadingService>(c =>
+            new LoadingService(
+                c.Resolve<AppOverlayDialogService>(),
+                c.Resolve<MessageBus>()));
 
         containerRegistry.RegisterSingleton<CommandFactory>(c =>
             new CommandFactory(
@@ -159,6 +160,8 @@ public class App : PrismApplication
 
         containerRegistry.Register<DialogNotificationViewModel>(c =>
             new DialogNotificationViewModel(c.Resolve<CommandFactory>()));
+        containerRegistry.Register<DialogLoadingViewModel>(c =>
+            new DialogLoadingViewModel(c.Resolve<MessageBus>()));
         containerRegistry.Register<DialogTodoListEditViewModel>(c =>
             new DialogTodoListEditViewModel(
                 c.Resolve<ITodoAppApi>(),

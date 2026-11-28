@@ -58,12 +58,9 @@ public sealed class E2EApp : App
         });
         container.RegisterInstance(http, IfAlreadyRegistered.Replace);
 
-        var refitSettings = new RefitSettings
-        {
-            ContentSerializer = new SystemTextJsonContentSerializer(TodoAppJsonContext.Default.Options)
-        };
+        var refit = RefitSettings.CamelCase().UseJsonContext(TodoAppJsonContext.Default);
         container.RegisterDelegate<ITodoAppApi>(
-            _ => RestService.For<ITodoAppApi>(http, refitSettings),
+            _ => RestService.ForGenerated<ITodoAppApi>(http, refit),
             Reuse.Singleton,
             ifAlreadyRegistered: IfAlreadyRegistered.Replace);
     }

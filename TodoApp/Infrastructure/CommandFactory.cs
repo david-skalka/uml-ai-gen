@@ -15,18 +15,14 @@ public class CommandFactory(
     ErrorHandlerService errorHandler,
     LoadingService loadingService)
 {
+    // Keeps canExecute subscriptions alive for the app lifetime.
+    // ReSharper disable once CollectionNeverQueried.Local
     private readonly CompositeDisposable _subscriptions = new();
 
     public IRelayCommand Create(Action execute, string viewModelName, string commandName, bool showLoading = true)
     {
         var wrapped = Wrap(execute, viewModelName, commandName, showLoading);
         return new RelayCommand(wrapped);
-    }
-
-    public IRelayCommand Create(Action execute, string viewModelName, string commandName,
-        IScheduler outputScheduler, bool showLoading = true)
-    {
-        return Create(execute, viewModelName, commandName, showLoading);
     }
 
     public IRelayCommand Create(Action execute, string viewModelName, string commandName,
@@ -46,23 +42,11 @@ public class CommandFactory(
         return new RelayCommand<TParam>(parameter => wrapped(parameter!));
     }
 
-    public IRelayCommand<TParam> Create<TParam>(Action<TParam> execute, string viewModelName, string commandName,
-        IScheduler outputScheduler, bool showLoading = true)
-    {
-        return Create(execute, viewModelName, commandName, showLoading);
-    }
-
     public IAsyncRelayCommand CreateFromTask(Func<Task> execute, string viewModelName, string commandName,
         bool showLoading = true)
     {
         var wrapped = Wrap(execute, viewModelName, commandName, showLoading);
         return new AsyncRelayCommand(wrapped);
-    }
-
-    public IAsyncRelayCommand CreateFromTask(Func<Task> execute, string viewModelName, string commandName,
-        IScheduler outputScheduler, bool showLoading = true)
-    {
-        return CreateFromTask(execute, viewModelName, commandName, showLoading);
     }
 
     public IAsyncRelayCommand CreateFromTask(Func<Task> execute, string viewModelName, string commandName,
@@ -73,6 +57,13 @@ public class CommandFactory(
         var command = new AsyncRelayCommand(wrapped, () => canRun);
         BindCanExecute(canExecute, outputScheduler, value => canRun = value, command.NotifyCanExecuteChanged);
         return command;
+    }
+
+    public IAsyncRelayCommand<TParam> CreateFromTask<TParam>(Func<TParam, Task> execute, string viewModelName,
+        string commandName, bool showLoading = true)
+    {
+        var wrapped = Wrap(execute, viewModelName, commandName, showLoading);
+        return new AsyncRelayCommand<TParam>(parameter => wrapped(parameter!));
     }
 
     private void BindCanExecute(
@@ -167,6 +158,32 @@ public class CommandFactory(
             catch (Exception ex)
             {
                 LogFault(ex, viewModelName, commandName, stopwatch);
+                await errorHandler.Handle(ex);
+            }
+        };
+    }
+
+    private Func<TParam, Task> Wrap<TParam>(Func<TParam, Task> execute, string viewModelName, string commandName,
+        bool showLoading)
+    {
+        return async parameter =>
+        {
+            logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName} | Param={Param}", viewModelName,
+                commandName, FormatParameter(parameter));
+            var stopwatch = Stopwatch.StartNew();
+            try
+            {
+                if (showLoading)
+                    await loadingService.RunInLoadingAsync(() => execute(parameter));
+                else
+                    await execute(parameter);
+                stopwatch.Stop();
+                logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
+                    commandName, stopwatch.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                LogFault(ex, viewModelName, commandName, stopwatch, parameter);
                 await errorHandler.Handle(ex);
             }
         };

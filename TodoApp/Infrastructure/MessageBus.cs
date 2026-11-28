@@ -21,3 +21,5 @@ public sealed class MessageBus
 }
 
 public sealed record AuthChangedMessage;
+
+public sealed record CloseLoadingMessage;
