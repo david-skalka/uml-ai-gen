@@ -33,13 +33,14 @@ public class ClientLogsController(ILogger<ClientLogsController> logger) : Contro
 
 public class ClientLogEntry
 {
+    // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
     [Required] public string Level { get; set; } = "info";
 
     [Required] public string Name { get; set; } = "ClientApp";
 
     [Required] public string Message { get; set; } = "";
 
-    // Set by JSON deserialization from the client ApiLogSink.
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global
-    public string? ErrorObject { get; init; }
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global — JSON from ApiLogSink
+    public string? ErrorObject { get; set; }
+    // ReSharper restore AutoPropertyCanBeMadeGetOnly.Global
 }
