@@ -20,6 +20,8 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\**" />
+        <AvaloniaXaml Remove="Controls\DialogWrapper.Theme.axaml" />
+        <AvaloniaResource Include="Controls\DialogWrapper.Theme.axaml" />
     </ItemGroup>
 
     <ItemGroup>
