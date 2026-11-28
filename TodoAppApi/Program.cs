@@ -1,9 +1,16 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using TodoAppApi.Migrations;
+using TodoAppApi.Options;
+using TodoAppApi.Services;
 
 namespace TodoAppApi;
 
-public class Program
+public partial class Program
 {
     public static void Main(string[] args)
     {
@@ -19,9 +26,36 @@ public class Program
                 $"{api.ActionDescriptor.RouteValues["controller"]}{api.ActionDescriptor.RouteValues["action"]}");
         });
 
+        builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.Configure<UserSettings>(builder.Configuration.GetSection("UserSettings"));
+        builder.Services.AddScoped<UserService>();
+
         if (!builder.Environment.IsEnvironment("Integration"))
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlite(builder.Configuration.GetConnectionString("TodoAppApiDb")));
+
+        var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
+                         ?? throw new InvalidOperationException("Jwt configuration missing");
+        var key = Encoding.UTF8.GetBytes(jwtOptions.Key);
+
+        builder.Services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtOptions.Issuer,
+                    ValidAudience = jwtOptions.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    NameClaimType = ClaimTypes.Name,
+                    RoleClaimType = ClaimTypes.Role
+                };
+            });
+        builder.Services.AddAuthorization();
 
         var app = builder.Build();
 
@@ -32,6 +66,8 @@ public class Program
         }
 
         app.UseExceptionHandler();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
 
         if (!app.Environment.IsEnvironment("Integration"))
@@ -43,3 +79,6 @@ public class Program
         app.Run();
     }
 }
+
+[ExcludeFromCodeCoverage]
+public partial class Program;
