@@ -4,6 +4,8 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
+using TodoAppApi.Middleware;
 using TodoAppApi.Migrations;
 using TodoAppApi.Options;
 using TodoAppApi.Services;
@@ -16,6 +18,11 @@ public partial class Program
     {
         _ = typeof(ApplicationDbContextModelSnapshot);
         var builder = WebApplication.CreateBuilder(args);
+
+        builder.Host.UseSerilog((context, services, configuration) => configuration
+            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext());
 
         builder.Services.AddProblemDetails();
         builder.Services.AddControllers();
@@ -66,7 +73,18 @@ public partial class Program
         }
 
         app.UseExceptionHandler();
+
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+            {
+                if (httpContext.User.Identity?.IsAuthenticated == true)
+                    diagnosticContext.Set("UserName", httpContext.User.Identity.Name!);
+            };
+        });
+
         app.UseAuthentication();
+        app.UseMiddleware<LogIdentityMiddleware>();
         app.UseAuthorization();
         app.MapControllers();
 
