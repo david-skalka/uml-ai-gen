@@ -7,7 +7,7 @@ namespace TodoApp.Services;
 
 public sealed class AppOverlayDialogService(
     IUrsaOverlayDialogService overlayDialogs,
-    IContainerExtension container) : IAppDialogService
+    IContainerExtension container)
 {
     public async Task<IDialogResult> ShowAsync<TView, TViewModel>(IDialogParameters parameters)
         where TView : Control
