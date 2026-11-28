@@ -6,7 +6,7 @@ using TodoApp.Views.Login;
 
 namespace TodoApp.ViewModels.Shell;
 
-public partial class MainWindowViewModel : ObservableObject
+public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly IDisposable _authSubscription;
     private readonly IdentityService _identity;
@@ -58,4 +58,6 @@ public partial class MainWindowViewModel : ObservableObject
         SyncAuth();
         _navigator.Navigate(nameof(LoginPageView));
     }
+
+    public void Dispose() => _authSubscription.Dispose();
 }
