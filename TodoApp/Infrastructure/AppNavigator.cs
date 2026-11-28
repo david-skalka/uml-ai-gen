@@ -5,7 +5,7 @@ namespace TodoApp.Infrastructure;
 
 public class AppNavigator(IRegionManager regionManager, IdentityService identity)
 {
-    public static bool RequiresAuth(string viewName)
+    private static bool RequiresAuth(string viewName)
     {
         return !string.Equals(viewName, nameof(LoginPageView), StringComparison.Ordinal);
     }
