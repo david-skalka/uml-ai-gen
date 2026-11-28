@@ -13,44 +13,59 @@
                Height="800">
 
   <Panel>
-    <Grid ColumnDefinitions="Auto, *">
-      <Border Grid.Column="0"
-              Width="220"
-              BorderBrush="{DynamicResource CardBorderBrush}"
-              BorderThickness="0,0,1,0"
-              Padding="12,16">
-        <u:NavMenu IsHorizontalCollapsed="False">
-          <u:NavMenu.Header>
-            <TextBlock Text="Todo App"
-                       FontSize="18"
-                       FontWeight="SemiBold"
-                       Margin="8,0,8,12" />
-          </u:NavMenu.Header>
-          <u:NavMenuItem Header="Home"
-                         Command="{Binding NavigateCommand}"
-                         CommandParameter="HomePageView" />
-          <u:NavMenuItem Header="Todo List"
-                         Command="{Binding NavigateCommand}"
-                         CommandParameter="TodoListPageView" />
-          <u:NavMenuItem Header="Alarm"
-                         Command="{Binding NavigateCommand}"
-                         CommandParameter="AlarmPageView" />
-          <u:NavMenuItem Header="Users"
-                         Command="{Binding NavigateCommand}"
-                         CommandParameter="UsersPageView"
-                         IsVisible="{Binding Role, Converter={x:Static conv:EqualsStringConverter.Instance}, ConverterParameter={x:Static services:AppRoles.Admin}}" />
-          <u:NavMenuItem Header="Change Password"
-                         Command="{Binding NavigateCommand}"
-                         CommandParameter="ChangePasswordPageView" />
-          <u:NavMenuItem Header="Logout"
-                         Command="{Binding LogoutCommand}" />
-        </u:NavMenu>
+    <DockPanel>
+      <Border DockPanel.Dock="Top"
+              Theme="{DynamicResource CardBorder}"
+              Padding="12,8"
+              CornerRadius="0">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="H4"
+                     Text="Todo App"
+                     VerticalAlignment="Center" />
+
+          <Button x:Name="MenuButton"
+                  x:FieldModifier="public"
+                  Grid.Column="1"
+                  Classes="Flat"
+                  Content="☰"
+                  FontSize="20"
+                  Padding="10,4"
+                  VerticalAlignment="Center"
+                  ToolTip.Tip="Menu">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Home"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="HomePageView"
+                          IsVisible="{Binding IsAuthenticated}" />
+                <MenuItem Header="Todo List"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="TodoListPageView"
+                          IsVisible="{Binding Role, Converter={x:Static conv:EqualsStringConverter.Instance}, ConverterParameter={x:Static services:AppRoles.User}}" />
+                <MenuItem Header="Alarm"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="AlarmPageView"
+                          IsVisible="{Binding Role, Converter={x:Static conv:EqualsStringConverter.Instance}, ConverterParameter={x:Static services:AppRoles.User}}" />
+                <MenuItem Header="Users"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="UsersPageView"
+                          IsVisible="{Binding Role, Converter={x:Static conv:EqualsStringConverter.Instance}, ConverterParameter={x:Static services:AppRoles.Admin}}" />
+                <MenuItem Header="Change Password"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="ChangePasswordPageView"
+                          IsVisible="{Binding IsAuthenticated}" />
+                <MenuItem Header="Logout"
+                          Command="{Binding LogoutCommand}"
+                          IsVisible="{Binding IsAuthenticated}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
       </Border>
 
-      <ContentControl Grid.Column="1"
-                      Margin="24"
+      <ContentControl Margin="24"
                       prism:RegionManager.RegionName="{x:Static core:RegionNames.ContentRegion}" />
-    </Grid>
+    </DockPanel>
 
     <u:OverlayDialogHost />
   </Panel>

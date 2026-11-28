@@ -12,6 +12,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IdentityService _identity;
     private readonly IRegionManager _regionManager;
 
+    [ObservableProperty] private bool _isAuthenticated;
+
     [ObservableProperty] private string? _role;
 
     public MainWindowViewModel(
@@ -47,7 +49,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private void Navigate(string viewName) =>
         _regionManager.RequestNavigate(RegionNames.ContentRegion, viewName);
 
-    private void SyncAuth() => Role = _identity.Role;
+    private void SyncAuth()
+    {
+        IsAuthenticated = _identity.IsAuthenticated;
+        Role = _identity.Role;
+    }
 
     private void Logout()
     {
