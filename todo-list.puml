@@ -1,6 +1,19 @@
 @startuml todo-list
-title Todo List — API-Driven CRUD + Extra Actions
+title Todo List — API-Driven CRUD + Auth
 
+
+class User <<Entity>> {
+  +Id: int
+  +Login: string
+  +Password: string
+  +Role: string
+}
+
+note right of User
+  JWT auth on API endpoints.
+  Seed admin/admin (salt in appsettings).
+  Login AllowAnonymous; Users Admin only.
+end note
 
 class TodoList <<Entity>> {
   +Id: int
