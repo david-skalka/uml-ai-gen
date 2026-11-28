@@ -22,6 +22,11 @@ alwaysApply: true
 - **DI & Binder Trust:** Trust that Dependency Injection and Model Binders provide valid, non-null instances.
 - **Zero Guard Clauses:** Do not write `if (obj == null)`. Let the system fail naturally to provide a stack trace.
 
+## 3. Concrete DI
+
+- **Prefer concrete types.** Do not create `IFoo` + `Foo` for every service.
+- **Register and inject concrete classes** (`ErrorHandlerService`, `MessageBus`, `CommandFactory`, `AppOverlayDialogService`, …).
+
 ## 4. Orchestration & Flow (The Exceptions)
 
 - **Simple Comparison:** Use the **`==`** operator for string comparisons. Do **not** use `string.Equals(..., StringComparison.Ordinal)`.
