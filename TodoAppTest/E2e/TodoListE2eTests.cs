@@ -2,7 +2,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentAssertions;
-using TodoApp.Api;
+using TodoApp.Services;
 using TodoApp.ViewModels.TodoList;
 using TodoApp.Views.Dialogs;
 using TodoApp.Views.TodoList;
@@ -36,15 +36,17 @@ public class TodoListE2ETests : E2ETestBase
 
         var edit = MainWindow.WaitForDialog<DialogTodoListEditView>().View;
 
-        edit.NameTextBox.TypeText("Shopping");
-        edit.DescriptionTextBox.TypeText("Groceries");
+        var editVm = (DialogTodoListEditViewModel)edit.DataContext!;
+        editVm.Name = "Shopping";
+        editVm.Description = "Groceries";
+        Dispatcher.UIThread.RunJobs();
 
         edit.SaveButton.PerformClick();
+        Dispatcher.UIThread.RunJobs();
 
         E2EEventually.Assert(() =>
         {
-            var items = page.TodoListsGrid.ItemsSource!.Cast<TodoList>().ToArray();
-
+            var items = page.TodoListsGrid.ItemsSource!.Cast<TodoListDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
         });
     }
@@ -63,22 +65,25 @@ public class TodoListE2ETests : E2ETestBase
         E2EEventually.Assert(() =>
             grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.TodoLists.Length));
 
-        grid.SelectedItem = grid.ItemsSource!.Cast<TodoList>().Single(x => x.Id == original.Id);
-        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoList)grid.SelectedItem;
+        grid.SelectedItem = grid.ItemsSource!.Cast<TodoListDto>().Single(x => x.Id == original.Id);
+        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoListDto)grid.SelectedItem;
         Dispatcher.UIThread.RunJobs();
 
         page.EditButton.PerformClick();
 
         var edit = MainWindow.WaitForDialog<DialogTodoListEditView>().View;
 
-        edit.NameTextBox.ReplaceText(name);
-        edit.DescriptionTextBox.ReplaceText(description);
+        var editVm = (DialogTodoListEditViewModel)edit.DataContext!;
+        editVm.Name = name;
+        editVm.Description = description;
+        Dispatcher.UIThread.RunJobs();
 
         edit.SaveButton.PerformClick();
+        Dispatcher.UIThread.RunJobs();
 
         E2EEventually.Assert(() =>
         {
-            var items = grid.ItemsSource!.Cast<TodoList>().ToArray();
+            var items = grid.ItemsSource!.Cast<TodoListDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
             items.Should().ContainSingle(x => x.Id == original.Id && x.Name == name && x.Description == description);
         });
@@ -96,8 +101,8 @@ public class TodoListE2ETests : E2ETestBase
         E2EEventually.Assert(() =>
             grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.TodoLists.Length));
 
-        grid.SelectedItem = grid.ItemsSource!.Cast<TodoList>().Single(x => x.Id == original.Id);
-        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoList)grid.SelectedItem;
+        grid.SelectedItem = grid.ItemsSource!.Cast<TodoListDto>().Single(x => x.Id == original.Id);
+        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoListDto)grid.SelectedItem;
         Dispatcher.UIThread.RunJobs();
 
         page.DeleteButton.PerformClick();
@@ -107,7 +112,7 @@ public class TodoListE2ETests : E2ETestBase
 
         E2EEventually.Assert(() =>
         {
-            var items = grid.ItemsSource!.Cast<TodoList>().ToArray();
+            var items = grid.ItemsSource!.Cast<TodoListDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length - 1);
             items.Should().NotContain(x => x.Id == original.Id);
         });
@@ -129,7 +134,7 @@ public class TodoListE2ETests : E2ETestBase
 
         E2EEventually.Assert(() =>
         {
-            var items = page.GroupByNameResultsGrid.ItemsSource!.Cast<GroupByNameOutput>().ToArray();
+            var items = page.GroupByNameResultsGrid.ItemsSource!.Cast<GroupByNameOutputDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
         });
     }

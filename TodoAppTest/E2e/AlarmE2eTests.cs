@@ -3,7 +3,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentAssertions;
-using TodoApp.Api;
+using TodoApp.Services;
 using TodoApp.ViewModels.Alarm;
 using TodoApp.Views.Alarm;
 using TodoApp.Views.Dialogs;
@@ -48,7 +48,7 @@ public class AlarmE2ETests : E2ETestBase
 
         E2EEventually.Assert(() =>
         {
-            var items = page.AlarmsGrid.ItemsSource!.Cast<Alarm>().ToArray();
+            var items = page.AlarmsGrid.ItemsSource!.Cast<AlarmDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.Alarms.Length + 1);
         });
     }
@@ -70,8 +70,8 @@ public class AlarmE2ETests : E2ETestBase
         E2EEventually.Assert(() =>
             grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.Alarms.Length));
 
-        grid.SelectedItem = grid.ItemsSource!.Cast<Alarm>().Single(x => x.Id == original.Id);
-        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (Alarm)grid.SelectedItem;
+        grid.SelectedItem = grid.ItemsSource!.Cast<AlarmDto>().Single(x => x.Id == original.Id);
+        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (AlarmDto)grid.SelectedItem;
         Dispatcher.UIThread.RunJobs();
 
         page.EditButton.PerformClick();
@@ -85,7 +85,7 @@ public class AlarmE2ETests : E2ETestBase
 
         E2EEventually.Assert(() =>
         {
-            var items = grid.ItemsSource!.Cast<Alarm>().ToArray();
+            var items = grid.ItemsSource!.Cast<AlarmDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.Alarms.Length);
             items.Should().ContainSingle(x => x.Id == original.Id && x.Title == title && x.Time == updatedTime);
         });
@@ -105,8 +105,8 @@ public class AlarmE2ETests : E2ETestBase
         E2EEventually.Assert(() =>
             grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.Alarms.Length));
 
-        grid.SelectedItem = grid.ItemsSource!.Cast<Alarm>().Single(x => x.Id == original.Id);
-        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (Alarm)grid.SelectedItem;
+        grid.SelectedItem = grid.ItemsSource!.Cast<AlarmDto>().Single(x => x.Id == original.Id);
+        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (AlarmDto)grid.SelectedItem;
         Dispatcher.UIThread.RunJobs();
 
         page.DeleteButton.PerformClick();
@@ -116,7 +116,7 @@ public class AlarmE2ETests : E2ETestBase
 
         E2EEventually.Assert(() =>
         {
-            var items = grid.ItemsSource!.Cast<Alarm>().ToArray();
+            var items = grid.ItemsSource!.Cast<AlarmDto>().ToArray();
             items.Should().HaveCount(DefaultSeeder.Alarms.Length - 1);
             items.Should().NotContain(x => x.Id == original.Id);
         });
