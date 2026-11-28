@@ -7,8 +7,6 @@ public interface ITodoAppApi
     [Post("/api/Auth/login")]
     Task<LoginResponseDto> LoginAsync([Body] LoginRequestDto body);
 
-    [Get("/api/Auth/me")]
-    Task<object> MeAsync();
 
     [Get("/api/users")]
     Task<List<UserDto>> UsersGetAllAsync();
