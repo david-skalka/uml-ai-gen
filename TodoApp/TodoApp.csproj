@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net9.0</TargetFramework>
         <NoWarn>$(NoWarn);AVLN3001</NoWarn>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
         <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -32,10 +31,10 @@
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
         <PackageReference Include="CommandLineParser" Version="2.9.1" />
         <PackageReference Include="System.Reactive" Version="6.0.1" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-        <PackageReference Include="Refit" Version="8.0.0" />
+        <PackageReference Include="Refit" Version="17.0.0" />
         <PackageReference Include="Prism.Core" Version="9.0.537" />
         <PackageReference Include="Prism.Avalonia" Version="9.0.537.11130" />
         <PackageReference Include="Prism.DryIoc.Avalonia" Version="9.0.537.11130" />
