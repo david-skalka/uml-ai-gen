@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Logging;
 using Prism.DryIoc;
 using Refit;
+using Serilog;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Alarm;
@@ -55,10 +56,6 @@ public class App : PrismApplication
 
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
-        ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
-        containerRegistry.RegisterInstance(loggerFactory);
-        containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
-
         containerRegistry.RegisterInstance(_appOptions);
         ApiConfig.BaseAddress = new Uri(_appOptions.ApiUrl.TrimEnd('/') + "/");
 
@@ -66,6 +63,29 @@ public class App : PrismApplication
 
         var identity = new IdentityService();
         containerRegistry.RegisterInstance(identity);
+
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .Enrich.FromLogContext()
+            .WriteTo.Console(
+                outputTemplate:
+                "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff}] [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .WriteTo.File(
+                "/tmp/todoapp-logs/app_.log",
+                rollingInterval: RollingInterval.Day,
+                rollOnFileSizeLimit: true,
+                fileSizeLimitBytes: 10 * 1024 * 1024,
+                retainedFileCountLimit: 10,
+                shared: true,
+                flushToDiskInterval: TimeSpan.FromSeconds(1))
+            .WriteTo.Sink(
+                new ApiLogSink(_appOptions.ApiUrl, () => identity.Token, 250),
+                restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Debug)
+            .CreateLogger();
+        ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
+        containerRegistry.RegisterInstance(loggerFactory);
+        containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
+
         var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity)
         {
             InnerHandler = new HttpClientHandler()
