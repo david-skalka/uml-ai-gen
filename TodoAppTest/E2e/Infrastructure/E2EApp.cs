@@ -9,14 +9,11 @@ using TodoAppTest.Integration.Infrastructure;
 
 namespace TodoAppTest.E2e.Infrastructure;
 
-public sealed class E2EApp : App
+// Created by Avalonia headless session via E2EAppBuilder.
+// ReSharper disable once ClassNeverInstantiated.Global
+public sealed class E2EApp() : App(new AppOptions { ApiUrl = "http://localhost" }, null)
 {
     public static CustomWebApplicationFactory<Program>? ApiFactory { get; set; }
-
-    public E2EApp()
-        : base(new AppOptions { ApiUrl = "http://localhost" }, null)
-    {
-    }
 
     public static void Reset() => ApiFactory = null;
 
