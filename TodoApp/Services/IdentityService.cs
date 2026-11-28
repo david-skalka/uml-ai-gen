@@ -4,7 +4,7 @@ public class IdentityService
 {
     public string? Token { get; private set; }
 
-    public string? Login { get; private set; }
+    private string? Login { get; set; }
 
     public string? Role { get; private set; }
 
