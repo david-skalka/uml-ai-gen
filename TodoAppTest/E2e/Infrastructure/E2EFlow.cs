@@ -1,9 +1,10 @@
+using System.Diagnostics;
 using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using TodoApp;
 using TodoApp.Services;
@@ -64,7 +65,7 @@ public sealed class E2EFlow : IAsyncDisposable
     public Task Run<TPage, TVm>(Func<Host<TPage, TVm>, Task> body)
         where TPage : Control
         where TVm : class =>
-        RunCore<TPage, TVm>(waitFor: null, body);
+        RunCore(waitFor: null, body);
 
     public Task Run<TPage, TVm>(
         Expression<Func<TVm, object>> waitFor,
@@ -96,7 +97,7 @@ public sealed class E2EFlow : IAsyncDisposable
     {
         var control = await AvaloniaUiExtensions.WaitForComponentAsync<TDialog>();
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-        await body(new Host<TDialog, TVm>(this, control));
+        await body(new Host<TDialog, TVm>(control));
     }
 
     public Task ClearCommandLog()
@@ -139,8 +140,9 @@ public sealed class E2EFlow : IAsyncDisposable
         {
             _session?.Dispose();
         }
-        catch
+        catch (Exception ex)
         {
+            Trace.WriteLine(ex);
         }
 
         _session = null;
@@ -156,8 +158,9 @@ public sealed class E2EFlow : IAsyncDisposable
                     _factory.Services.CreateScope().ServiceProvider.GetRequiredService<ApplicationDbContext>());
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Trace.WriteLine(ex);
         }
 
         E2EApp.Reset();
@@ -165,15 +168,16 @@ public sealed class E2EFlow : IAsyncDisposable
         {
             _factory.Dispose();
         }
-        catch
+        catch (Exception ex)
         {
+            Trace.WriteLine(ex);
         }
 
         _cts.Dispose();
         return ValueTask.CompletedTask;
     }
 
-    public sealed class Host<TView, TVm>(E2EFlow flow, TView control)
+    public sealed class Host<TView, TVm>(TView control)
         where TView : Control
         where TVm : class
     {
@@ -189,7 +193,7 @@ public sealed class E2EFlow : IAsyncDisposable
 
         public Task Select(Expression<Func<TVm, object?>> bound, object? value)
         {
-            FindBound<ComboBox>(ComboBox.SelectedItemProperty, bound).SelectedItem = value;
+            FindBound<ComboBox>(SelectingItemsControl.SelectedItemProperty, bound).SelectedItem = value;
             return Task.CompletedTask;
         }
 
@@ -261,7 +265,7 @@ public sealed class E2EFlow : IAsyncDisposable
 
         var page = await AvaloniaUiExtensions.WaitForComponentAsync<TPage>();
         await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
-        return new Host<TPage, TVm>(this, page);
+        return new Host<TPage, TVm>(page);
     }
 
     private E2ECommandLog CommandLog =>
