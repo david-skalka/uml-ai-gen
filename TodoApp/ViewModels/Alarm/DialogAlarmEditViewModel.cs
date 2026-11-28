@@ -27,7 +27,7 @@ public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
         SaveCommand = commandFactory.CreateFromTask(SaveAsync, nameof(DialogAlarmEditViewModel),
             nameof(SaveCommand));
         CancelCommand = commandFactory.Create(Cancel, nameof(DialogAlarmEditViewModel),
-            nameof(CancelCommand));
+            nameof(CancelCommand), false);
     }
 
     public IAsyncRelayCommand SaveCommand { get; }

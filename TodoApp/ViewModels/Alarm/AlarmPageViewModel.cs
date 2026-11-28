@@ -27,14 +27,17 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
         var ui = AvaloniaScheduler.Instance;
         var canEditOrDelete = this.ObservePropertyNotNull(x => x.SelectedItem);
 
-        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand));
+        LoadCommand = commandFactory.CreateFromTask(LoadAsync, nameof(AlarmPageViewModel), nameof(LoadCommand));
+        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand), false);
         EditCommand = commandFactory.CreateFromTask(EditAsync, nameof(AlarmPageViewModel), nameof(EditCommand),
-            canEditOrDelete, ui);
+            canEditOrDelete, ui, false);
         DeleteCommand = commandFactory.CreateFromTask(DeleteAsync, nameof(AlarmPageViewModel), nameof(DeleteCommand),
             canEditOrDelete, ui);
     }
 
     public ObservableCollection<AlarmDto> Items { get; } = [];
+
+    public IAsyncRelayCommand LoadCommand { get; }
 
     public IAsyncRelayCommand NewCommand { get; }
 
@@ -42,7 +45,7 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
 
     public IAsyncRelayCommand DeleteCommand { get; }
 
-    public void OnNavigatedTo(NavigationContext navigationContext) => _ = LoadAsync();
+    public void OnNavigatedTo(NavigationContext navigationContext) => LoadCommand.Execute(null);
 
     public void OnNavigatedFrom(NavigationContext navigationContext)
     {
@@ -69,15 +72,14 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
             {
                 { "item", new AlarmDto { Id = 0, Title = string.Empty, Time = DateTimeOffset.Now } }
             });
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
 
     private async Task EditAsync()
     {
         await _dialogService.ShowAsync<DialogAlarmEditView, DialogAlarmEditViewModel>(
             new DialogParameters { { "item", SelectedItem! } });
-
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
 
     private async Task DeleteAsync()
@@ -95,7 +97,6 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
             return;
 
         await _api.AlarmsDeleteAsync(item.Id);
-
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
 }

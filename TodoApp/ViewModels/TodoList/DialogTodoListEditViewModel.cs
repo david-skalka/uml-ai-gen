@@ -28,7 +28,7 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
         SaveCommand = commandFactory.CreateFromTask(SaveAsync, nameof(DialogTodoListEditViewModel),
             nameof(SaveCommand));
         CancelCommand = commandFactory.Create(Cancel, nameof(DialogTodoListEditViewModel),
-            nameof(CancelCommand));
+            nameof(CancelCommand), false);
     }
 
     public IAsyncRelayCommand SaveCommand { get; }
