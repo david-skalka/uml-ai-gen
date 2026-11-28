@@ -14,7 +14,7 @@
             MaxWidth="400">
       <StackPanel Spacing="12">
         <TextBlock Classes="H4"
-                   Text="Login"
+                   Text="Přihlášení"
                    HorizontalAlignment="Center" />
 
         <u:Form HorizontalAlignment="Stretch" LabelPosition="Top">
@@ -24,18 +24,18 @@
                     RowDefinitions="Auto, Auto" />
             </ItemsPanelTemplate>
           </u:Form.ItemsPanel>
-          <u:FormItem Grid.Row="0" Label="Login">
+          <u:FormItem Grid.Row="0" Label="Uživatel">
             <TextBox Classes="Bordered"
                      Text="{Binding LoginName}" />
           </u:FormItem>
-          <u:FormItem Grid.Row="1" Label="Password">
+          <u:FormItem Grid.Row="1" Label="Heslo">
             <TextBox Classes="Bordered"
                      PasswordChar="•"
                      Text="{Binding Password}" />
           </u:FormItem>
         </u:Form>
 
-        <Button Content="Sign in"
+        <Button Content="Přihlásit"
                 Classes="Primary"
                 HorizontalAlignment="Stretch"
                 Command="{Binding LoginCommand}" />
