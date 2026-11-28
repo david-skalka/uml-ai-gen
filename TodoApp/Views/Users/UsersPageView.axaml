@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:vm="using:TodoApp.ViewModels.Users"
+             x:Class="TodoApp.Views.Users.UsersPageView"
+             x:DataType="vm:UsersPageViewModel">
+
+  <Border Theme="{DynamicResource CardBorder}" Margin="12">
+    <Grid RowDefinitions="Auto, *"
+          RowSpacing="16">
+      <u:ToolBar Grid.Row="0">
+        <Button u:ToolBar.OverflowMode="Never"
+                Classes="Primary"
+                Content="New"
+                Command="{Binding NewCommand}" />
+        <Button u:ToolBar.OverflowMode="AsNeeded"
+                Classes="Tertiary"
+                Content="Edit"
+                Command="{Binding EditCommand}" />
+        <u:ToolBarSeparator />
+        <Button u:ToolBar.OverflowMode="AsNeeded"
+                Classes="Danger"
+                Content="Delete"
+                Command="{Binding DeleteCommand}" />
+      </u:ToolBar>
+
+      <DataGrid Grid.Row="1"
+                ItemsSource="{Binding Items}"
+                SelectedItem="{Binding SelectedItem}"
+                AutoGenerateColumns="False"
+                CanUserReorderColumns="False"
+                CanUserResizeColumns="True"
+                IsReadOnly="True">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Login" Binding="{Binding Login}" Width="2*" />
+          <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="*" MinWidth="96" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Grid>
+  </Border>
+</UserControl>

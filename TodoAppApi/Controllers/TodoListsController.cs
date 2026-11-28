@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoAppApi.Models;
@@ -6,6 +7,7 @@ namespace TodoAppApi.Controllers;
 
 [ApiController]
 [Route("api/todo-lists")]
+[Authorize]
 public class TodoListsController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
@@ -21,9 +23,14 @@ public class TodoListsController(ApplicationDbContext db) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<TodoList>> Create([FromBody] TodoList request)
     {
-        db.TodoLists.Add(request);
+        var entity = new TodoList
+        {
+            Name = request.Name,
+            Description = request.Description
+        };
+        db.TodoLists.Add(entity);
         await db.SaveChangesAsync();
-        return CreatedAtAction(nameof(Create), new { id = request.Id }, request);
+        return CreatedAtAction(nameof(Create), new { id = entity.Id }, entity);
     }
 
     [HttpPut]

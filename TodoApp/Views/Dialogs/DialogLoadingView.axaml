@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TodoApp.ViewModels.Dialogs"
+             xmlns:controls="using:TodoApp.Controls"
+             x:Class="TodoApp.Views.Dialogs.DialogLoadingView"
+             x:DataType="vm:DialogLoadingViewModel"
+             Background="Transparent">
+  <controls:DialogWrapper Title="Loading…"
+                          PreferredMaxWidth="280"
+                          MinWidth="220">
+    <ProgressBar IsIndeterminate="True"
+                 Width="180"
+                 HorizontalAlignment="Center" />
+  </controls:DialogWrapper>
+</UserControl>

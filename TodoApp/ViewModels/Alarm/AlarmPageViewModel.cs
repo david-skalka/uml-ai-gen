@@ -1,28 +1,25 @@
 using System.Collections.ObjectModel;
-using System.Reactive;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using TodoApp.Api;
+using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Dialogs;
 using TodoApp.Views.Alarm;
-using AlarmModel = TodoApp.Api.Alarm;
 
 namespace TodoApp.ViewModels.Alarm;
 
-public partial class AlarmPageViewModel : ViewModelBase, INavigationAware
+public partial class AlarmPageViewModel : ObservableObject, INavigationAware
 {
-    private readonly IClient _api;
-    private readonly IAppDialogService _dialogService;
+    private readonly ITodoAppApi _api;
+    private readonly AppOverlayDialogService _dialogService;
 
-    [ObservableProperty] private AlarmModel? _selectedItem;
+    [ObservableProperty] private AlarmDto? _selectedItem;
 
     public AlarmPageViewModel(
-        IClient api,
-        IAppDialogService dialogService,
-        IErrorHandlerService errorHandlerService,
-        ICommandFactory commandFactory)
-        : base(errorHandlerService)
+        ITodoAppApi api,
+        AppOverlayDialogService dialogService,
+        CommandFactory commandFactory)
     {
         _api = api;
         _dialogService = dialogService;
@@ -30,22 +27,25 @@ public partial class AlarmPageViewModel : ViewModelBase, INavigationAware
         var ui = AvaloniaScheduler.Instance;
         var canEditOrDelete = this.ObservePropertyNotNull(x => x.SelectedItem);
 
-        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand), ui);
+        LoadCommand = commandFactory.CreateFromTask(LoadAsync, nameof(AlarmPageViewModel), nameof(LoadCommand));
+        NewCommand = commandFactory.CreateFromTask(NewAsync, nameof(AlarmPageViewModel), nameof(NewCommand), false);
         EditCommand = commandFactory.CreateFromTask(EditAsync, nameof(AlarmPageViewModel), nameof(EditCommand),
-            canEditOrDelete, ui);
+            canEditOrDelete, ui, false);
         DeleteCommand = commandFactory.CreateFromTask(DeleteAsync, nameof(AlarmPageViewModel), nameof(DeleteCommand),
             canEditOrDelete, ui);
     }
 
-    public ObservableCollection<AlarmModel> Items { get; } = [];
+    public ObservableCollection<AlarmDto> Items { get; } = [];
 
-    public RxCommand<Unit, Unit> NewCommand { get; }
+    public IAsyncRelayCommand LoadCommand { get; }
 
-    public RxCommand<Unit, Unit> EditCommand { get; }
+    public IAsyncRelayCommand NewCommand { get; }
 
-    public RxCommand<Unit, Unit> DeleteCommand { get; }
+    public IAsyncRelayCommand EditCommand { get; }
 
-    public void OnNavigatedTo(NavigationContext navigationContext) => _ = LoadAsync();
+    public IAsyncRelayCommand DeleteCommand { get; }
+
+    public void OnNavigatedTo(NavigationContext navigationContext) => LoadCommand.Execute(null);
 
     public void OnNavigatedFrom(NavigationContext navigationContext)
     {
@@ -56,10 +56,13 @@ public partial class AlarmPageViewModel : ViewModelBase, INavigationAware
     private async Task LoadAsync()
     {
         var items = await _api.AlarmsGetAllAsync();
-        SelectedItem = null;
-        Items.Clear();
-        foreach (var item in items)
-            Items.Add(item);
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            SelectedItem = null;
+            Items.Clear();
+            foreach (var item in items)
+                Items.Add(item);
+        });
     }
 
     private async Task NewAsync()
@@ -67,19 +70,17 @@ public partial class AlarmPageViewModel : ViewModelBase, INavigationAware
         await _dialogService.ShowAsync<DialogAlarmEditView, DialogAlarmEditViewModel>(
             new DialogParameters
             {
-                { "item", new AlarmModel { Id = 0, Title = string.Empty, Time = DateTimeOffset.Now } }
+                { "item", new AlarmDto { Id = 0, Title = string.Empty, Time = DateTimeOffset.Now } }
             });
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
 
     private async Task EditAsync()
     {
         await _dialogService.ShowAsync<DialogAlarmEditView, DialogAlarmEditViewModel>(
             new DialogParameters { { "item", SelectedItem! } });
-
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
-
 
     private async Task DeleteAsync()
     {
@@ -96,7 +97,6 @@ public partial class AlarmPageViewModel : ViewModelBase, INavigationAware
             return;
 
         await _api.AlarmsDeleteAsync(item.Id);
-
-        await LoadAsync();
+        await LoadCommand.ExecuteAsync(null);
     }
 }

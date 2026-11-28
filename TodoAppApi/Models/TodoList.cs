@@ -4,7 +4,7 @@ namespace TodoAppApi.Models;
 
 public class TodoList
 {
-    [Required] public int Id { get; init; }
+    public int Id { get; init; }
 
     [Required] [MaxLength(255)] public string Name { get; set; } = string.Empty;
 

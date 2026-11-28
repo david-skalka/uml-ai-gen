@@ -1,16 +1,15 @@
-using System.Reactive;
+using System.Net;
 using CommunityToolkit.Mvvm.ComponentModel;
-using TodoApp.Api;
+using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
-using TodoApp.Utils;
-using AlarmModel = TodoApp.Api.Alarm;
+using Refit;
 
 namespace TodoApp.ViewModels.Alarm;
 
 public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
 {
-    private readonly IClient _api;
+    private readonly ITodoAppApi _api;
 
     [ObservableProperty] private string _alarmTitle = string.Empty;
 
@@ -21,26 +20,23 @@ public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
     [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
 
     public DialogAlarmEditViewModel(
-        IClient api,
-        IErrorHandlerService errorHandlerService,
-        ICommandFactory commandFactory)
-        : base(errorHandlerService)
+        ITodoAppApi api,
+        CommandFactory commandFactory)
     {
         _api = api;
-        var ui = AvaloniaScheduler.Instance;
         SaveCommand = commandFactory.CreateFromTask(SaveAsync, nameof(DialogAlarmEditViewModel),
-            nameof(SaveCommand), ui);
+            nameof(SaveCommand));
         CancelCommand = commandFactory.Create(Cancel, nameof(DialogAlarmEditViewModel),
-            nameof(CancelCommand), ui);
+            nameof(CancelCommand), false);
     }
 
-    public RxCommand<Unit, Unit> SaveCommand { get; }
+    public IAsyncRelayCommand SaveCommand { get; }
 
-    public RxCommand<Unit, Unit> CancelCommand { get; }
+    public IRelayCommand CancelCommand { get; }
 
     public override void OnDialogOpened(IDialogParameters parameters)
     {
-        var item = parameters.GetValue<AlarmModel>("item");
+        var item = parameters.GetValue<AlarmDto>("item");
         _id = item.Id;
         AlarmTitle = item.Title;
         Time = item.Time!.Value;
@@ -58,12 +54,12 @@ public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
 
             if (_id == 0)
             {
-                var created = await _api.AlarmsCreateAsync(new AlarmModel { Title = trimmedTitle, Time = Time });
+                var created = await _api.AlarmsCreateAsync(new AlarmDto { Title = trimmedTitle, Time = Time });
                 result.Parameters.Add("item", created);
             }
             else
             {
-                var updated = await _api.AlarmsUpdateAsync(new AlarmModel
+                var updated = await _api.AlarmsUpdateAsync(new AlarmDto
                 {
                     Id = _id, Title = trimmedTitle, Time = Time
                 });
@@ -72,9 +68,9 @@ public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
 
             CloseDialog(result);
         }
-        catch (ApiException ex) when (ex.StatusCode == 400)
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
-            ValidationErrors = ex.GetValidationErrors();
+            ValidationErrors = ex.Get400Error();
         }
     }
 

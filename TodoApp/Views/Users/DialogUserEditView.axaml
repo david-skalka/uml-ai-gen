@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:vm="using:TodoApp.ViewModels.Users"
+             xmlns:controls="using:TodoApp.Controls"
+             xmlns:components="using:TodoApp.Views.Components"
+             x:Class="TodoApp.Views.Users.DialogUserEditView"
+             x:DataType="vm:DialogUserEditViewModel"
+             Background="Transparent">
+
+  <controls:DialogWrapper Title="User" PreferredMaxWidth="400">
+    <controls:DialogWrapper.Footer>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+        <Button Grid.Column="0"
+                Classes="Tertiary"
+                Content="Cancel"
+                Command="{Binding CancelCommand}"
+                Theme="{DynamicResource OutlineButton}"
+                HorizontalAlignment="Stretch" />
+        <Button Grid.Column="1"
+                Classes="Primary"
+                Content="Save"
+                Command="{Binding SaveCommand}"
+                Theme="{DynamicResource SolidButton}"
+                HorizontalAlignment="Stretch" />
+      </Grid>
+    </controls:DialogWrapper.Footer>
+
+    <StackPanel Spacing="12">
+      <u:Form HorizontalAlignment="Stretch" LabelPosition="Top">
+        <u:Form.ItemsPanel>
+          <ItemsPanelTemplate>
+            <Grid ColumnDefinitions="*"
+                  RowDefinitions="Auto, Auto, Auto" />
+          </ItemsPanelTemplate>
+        </u:Form.ItemsPanel>
+        <u:FormItem Grid.Row="0" Label="Login">
+          <TextBox Classes="Bordered"
+                   Text="{Binding LoginName}" />
+        </u:FormItem>
+        <u:FormItem Grid.Row="1" Label="Password">
+          <TextBox Classes="Bordered"
+                   PasswordChar="•"
+                   Text="{Binding Password}" />
+        </u:FormItem>
+        <u:FormItem Grid.Row="2" Label="Role">
+          <ComboBox Classes="Bordered"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Roles}"
+                    SelectedItem="{Binding Role}" />
+        </u:FormItem>
+      </u:Form>
+
+      <components:ValidationErrorsView Errors="{Binding ValidationErrors}" />
+    </StackPanel>
+  </controls:DialogWrapper>
+</UserControl>

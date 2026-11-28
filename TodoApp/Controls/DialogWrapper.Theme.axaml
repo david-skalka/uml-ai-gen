@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:TodoApp.Controls">
+  <ControlTheme x:Key="{x:Type controls:DialogWrapper}" TargetType="controls:DialogWrapper">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:DialogWrapper">
+        <Grid Name="PART_Root"
+              RowDefinitions="Auto,*,Auto"
+              Margin="{TemplateBinding Padding}"
+              Background="{TemplateBinding Background}">
+          <TextBlock Grid.Row="0"
+                     Text="{TemplateBinding Title}"
+                     Classes="H5"
+                     TextWrapping="Wrap"
+                     Margin="0,0,0,12"
+                     IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <Grid Grid.Row="1">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          IsVisible="{TemplateBinding EnableContentScroll}">
+              <ContentPresenter Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </ScrollViewer>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              IsVisible="{TemplateBinding EnableContentScroll, Converter={x:Static BoolConverters.Not}}" />
+          </Grid>
+
+          <ContentPresenter Grid.Row="2"
+                            Content="{TemplateBinding Footer}"
+                            IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Margin="0,16,0,0" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

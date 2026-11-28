@@ -4,7 +4,7 @@ namespace TodoAppApi.Models;
 
 public class Alarm
 {
-    [Required] public int Id { get; init; }
+    public int Id { get; init; }
 
     [Required] [MaxLength(255)] public string Title { get; set; } = string.Empty;
 

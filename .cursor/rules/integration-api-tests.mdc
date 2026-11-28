@@ -1,0 +1,24 @@
+---
+description: Integration API tests — one happy-path method per endpoint, seeder-only setup
+globs: TodoAppTest/Integration/**/*.cs
+alwaysApply: false
+---
+
+# Integration API Tests
+
+## Scope
+
+- Write **one test per API action** (controller method / endpoint operation).
+- Cover the **happy path only**. Do not assert validation failures, unauthorized access, not-found, conflict, or other error responses.
+
+## Arrange
+
+- Load data **only** through `[Property("Seeder", …)]` (and identity via `[Property("MockApiUser", …)]` when the endpoint requires auth).
+- **Never** arrange the database with extra HTTP calls (no create-before-update/delete via the API).
+- When a test needs an existing row, take its identity from the seeder model (e.g. `new DefaultSeeder().Users.Single(…)`).
+
+## Act & Assert
+
+- Perform a **single** HTTP call under test (plus only what is required to read a seeded id from memory — not from another API round-trip).
+- Assert success with `response.EnsureSuccessStatusCode()` (HTTP 2xx). Do not assert response body shape, counts, or error payloads.
+- That is the full contract of an integration API test: seeder → call → 200-class success.

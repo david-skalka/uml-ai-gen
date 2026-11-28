@@ -1,136 +1,119 @@
-using Avalonia.Headless.NUnit;
-using Avalonia.Threading;
-using Avalonia.VisualTree;
+using Avalonia.Controls;
 using FluentAssertions;
-using TodoApp.Api;
+using TodoApp.Services;
+using TodoApp.ViewModels.Dialogs;
 using TodoApp.ViewModels.TodoList;
 using TodoApp.Views.Dialogs;
 using TodoApp.Views.TodoList;
-using TodoAppTest.E2e.Utils;
-using TodoAppTest.E2e.Utils.ControlsExtensions;
+using TodoAppTest.E2e.Infrastructure;
 using TodoAppTest.Integration.Seeders;
 
 namespace TodoAppTest.E2e;
 
-[Category("E2e")]
-public class TodoListE2ETests : E2ETestBase
+[NonParallelizable]
+public class TodoListE2ETests
 {
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Show()
-    {
-        var page = MainWindow.GetVisualDescendants().OfType<TodoListPageView>().Single();
-        var grid = page.TodoListsGrid;
+    E2EFlow _e = null!;
 
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.TodoLists.Length));
+    [SetUp]
+    public void SetUp()
+    {
+        _e = E2EFlow.New()
+            .Seeder<DefaultSeeder>()
+            .MockApiUser("admin", "Admin")
+            .Identity("admin", "Admin")
+            .BeginSession();
     }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Create()
-    {
-        var page = MainWindow.GetVisualDescendants().OfType<TodoListPageView>().Single();
+    [TearDown]
+    public async Task TearDown() => await _e.DisposeAsync();
 
-        page.NewButton.PerformClick();
-
-        var edit = MainWindow.WaitForDialog<DialogTodoListEditView>().View;
-
-        edit.NameTextBox.TypeText("Shopping");
-        edit.DescriptionTextBox.TypeText("Groceries");
-
-        edit.SaveButton.PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task Show() => _e.Run<TodoListPageView, TodoListPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = page.TodoListsGrid.ItemsSource!.Cast<TodoList>().ToArray();
-
-            items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
-        });
-    }
-
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Edit()
-    {
-        const string name = "Updated";
-        const string description = "After";
-        var original = DefaultSeeder.TodoLists[0];
-
-        var page = MainWindow.GetVisualDescendants().OfType<TodoListPageView>().Single();
-        var grid = page.TodoListsGrid;
-
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.TodoLists.Length));
-
-        grid.SelectedItem = grid.ItemsSource!.Cast<TodoList>().Single(x => x.Id == original.Id);
-        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoList)grid.SelectedItem;
-        Dispatcher.UIThread.RunJobs();
-
-        page.EditButton.PerformClick();
-
-        var edit = MainWindow.WaitForDialog<DialogTodoListEditView>().View;
-
-        edit.NameTextBox.ReplaceText(name);
-        edit.DescriptionTextBox.ReplaceText(description);
-
-        edit.SaveButton.PerformClick();
-
-        E2EEventually.Assert(() =>
-        {
-            var items = grid.ItemsSource!.Cast<TodoList>().ToArray();
+            var items = await page.Items<TodoListDto>(vm => vm.Items);
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
-            items.Should().ContainSingle(x => x.Id == original.Id && x.Name == name && x.Description == description);
         });
-    }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Delete()
-    {
-        var original = DefaultSeeder.TodoLists[0];
-
-        var page = MainWindow.GetVisualDescendants().OfType<TodoListPageView>().Single();
-        var grid = page.TodoListsGrid;
-
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.TodoLists.Length));
-
-        grid.SelectedItem = grid.ItemsSource!.Cast<TodoList>().Single(x => x.Id == original.Id);
-        ((TodoListPageViewModel)page.DataContext!).SelectedItem = (TodoList)grid.SelectedItem;
-        Dispatcher.UIThread.RunJobs();
-
-        page.DeleteButton.PerformClick();
-
-        var confirm = MainWindow.WaitForDialog<DialogNotificationView>();
-        confirm.View.FindByContent("Delete").PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task Create() => _e.Run<TodoListPageView, TodoListPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = grid.ItemsSource!.Cast<TodoList>().ToArray();
+            await page.Click(vm => vm.NewCommand);
+            await _e.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
+            {
+                await d.Fill(vm => vm.Name, "Shopping");
+                await d.Fill(vm => vm.Description, "Groceries");
+                await _e.ClearCommandLog();
+                await d.Click(vm => vm.SaveCommand);
+            });
+            await _e.WaitForCommand<TodoListPageViewModel>(x => x.NewCommand);
+
+            var items = await page.Items<TodoListDto>(vm => vm.Items);
+            items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
+            items.Should().Contain(x => x.Name == "Shopping");
+        });
+
+    [Test]
+    public Task Edit() => _e.Run<TodoListPageView, TodoListPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
+        {
+            var original = DefaultSeeder.TodoLists[0];
+            await page.SelectRow<TodoListDto>(vm => vm.Items, x => x.Id == original.Id);
+            await page.Click(vm => vm.EditCommand);
+            await _e.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
+            {
+                await d.Fill(vm => vm.Name, "Updated");
+                await d.Fill(vm => vm.Description, "After");
+                await _e.ClearCommandLog();
+                await d.Click(vm => vm.SaveCommand);
+            });
+            await _e.WaitForCommand<TodoListPageViewModel>(x => x.EditCommand);
+
+            var items = await page.Items<TodoListDto>(vm => vm.Items);
+            items.Should().ContainSingle(x =>
+                x.Id == original.Id && x.Name == "Updated" && x.Description == "After");
+        });
+
+    [Test]
+    public Task Delete() => _e.Run<TodoListPageView, TodoListPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
+        {
+            var original = DefaultSeeder.TodoLists[0];
+            await page.SelectRow<TodoListDto>(vm => vm.Items, x => x.Id == original.Id);
+            await page.Click(vm => vm.DeleteCommand);
+            await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+            {
+                await _e.ClearCommandLog();
+                await d.Click<Button>(b => (b.Content as string) == "Delete");
+            });
+            await _e.WaitForCommand<TodoListPageViewModel>(x => x.DeleteCommand);
+
+            var items = await page.Items<TodoListDto>(vm => vm.Items);
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length - 1);
             items.Should().NotContain(x => x.Id == original.Id);
         });
-    }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void GroupByName()
-    {
-        var page = MainWindow.GetVisualDescendants().OfType<TodoListPageView>().Single();
-
-        page.MainTabControl.SelectedItem = page.GroupByNameTab;
-        Dispatcher.UIThread.RunJobs();
-
-        page.GroupByNameRunButton.PerformClick();
-
-        var dialog = MainWindow.WaitForDialog<DialogGroupByNameView>().View;
-        dialog.RunButton.PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task GroupByName() => _e.Run<TodoListPageView, TodoListPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = page.GroupByNameResultsGrid.ItemsSource!.Cast<GroupByNameOutput>().ToArray();
+            await page.Click<TabItem>(t => (t.Header as string) == "GroupByName");
+            await page.Click(vm => vm.GroupByNameCommand);
+            await _e.UseDialog<DialogGroupByNameView, DialogGroupByNameViewModel>(async d =>
+            {
+                await _e.ClearCommandLog();
+                await d.Click(vm => vm.RunCommand);
+            });
+            await _e.WaitForCommand<TodoListPageViewModel>(x => x.GroupByNameCommand);
+
+            var items = await page.Items<GroupByNameOutputDto>(vm => vm.GroupByNameResults);
             items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
         });
-    }
 }

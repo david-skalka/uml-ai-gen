@@ -4,36 +4,55 @@
                xmlns:prism="http://prismlibrary.com/"
                xmlns:core="using:TodoApp"
                xmlns:vm="using:TodoApp.ViewModels.Shell"
+               xmlns:conv="using:TodoApp.Converters"
+               xmlns:services="using:TodoApp.Services"
                x:Class="TodoApp.Views.Shell.MainWindow"
                x:DataType="vm:MainWindowViewModel"
                Title="Todo App"
                Width="1200"
                Height="800">
 
-  <Grid ColumnDefinitions="Auto, *">
-    <Border Grid.Column="0"
-            Width="220"
-            BorderBrush="{DynamicResource CardBorderBrush}"
-            BorderThickness="0,0,1,0"
-            Padding="12,16">
-      <u:NavMenu IsHorizontalCollapsed="False">
-        <u:NavMenu.Header>
-          <TextBlock Text="Todo App"
-                     FontSize="18"
-                     FontWeight="SemiBold"
-                     Margin="8,0,8,12" />
-        </u:NavMenu.Header>
-        <u:NavMenuItem Header="Todo List"
-                       Command="{Binding NavigateCommand}"
-                       CommandParameter="TodoListPageView" />
-        <u:NavMenuItem Header="Alarm"
-                       Command="{Binding NavigateCommand}"
-                       CommandParameter="AlarmPageView" />
-      </u:NavMenu>
-    </Border>
+  <Panel>
+    <Grid ColumnDefinitions="Auto, *">
+      <Border Grid.Column="0"
+              Width="220"
+              BorderBrush="{DynamicResource CardBorderBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="12,16"
+              IsVisible="{Binding IsAuthenticated}">
+        <u:NavMenu IsHorizontalCollapsed="False">
+          <u:NavMenu.Header>
+            <TextBlock Text="Todo App"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Margin="8,0,8,12" />
+          </u:NavMenu.Header>
+          <u:NavMenuItem Header="Home"
+                         Command="{Binding NavigateCommand}"
+                         CommandParameter="HomePageView" />
+          <u:NavMenuItem Header="Todo List"
+                         Command="{Binding NavigateCommand}"
+                         CommandParameter="TodoListPageView" />
+          <u:NavMenuItem Header="Alarm"
+                         Command="{Binding NavigateCommand}"
+                         CommandParameter="AlarmPageView" />
+          <u:NavMenuItem Header="Users"
+                         Command="{Binding NavigateCommand}"
+                         CommandParameter="UsersPageView"
+                         IsVisible="{Binding Role, Converter={x:Static conv:EqualsStringConverter.Instance}, ConverterParameter={x:Static services:AppRoles.Admin}}" />
+          <u:NavMenuItem Header="Change Password"
+                         Command="{Binding NavigateCommand}"
+                         CommandParameter="ChangePasswordPageView" />
+          <u:NavMenuItem Header="Logout"
+                         Command="{Binding LogoutCommand}" />
+        </u:NavMenu>
+      </Border>
 
-    <ContentControl Grid.Column="1"
-                    Margin="24"
-                    prism:RegionManager.RegionName="{x:Static core:RegionNames.ContentRegion}" />
-  </Grid>
+      <ContentControl Grid.Column="1"
+                      Margin="24"
+                      prism:RegionManager.RegionName="{x:Static core:RegionNames.ContentRegion}" />
+    </Grid>
+
+    <u:OverlayDialogHost />
+  </Panel>
 </u:UrsaWindow>

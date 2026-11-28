@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoAppApi.Models;
@@ -6,6 +7,7 @@ namespace TodoAppApi.Controllers;
 
 [ApiController]
 [Route("api/alarms")]
+[Authorize]
 public class AlarmsController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TodoAppApi;
 using TodoAppApi.Models;
+using TodoAppApi.Services;
 
 namespace TodoAppTest.Integration.Seeders;
 
@@ -34,15 +35,44 @@ public class DefaultSeeder : ISeeder
         new() { Id = 10, Title = "Wake up 10", Time = new DateTime(2026, 5, 23, 17, 0, 0, DateTimeKind.Utc) }
     ];
 
+    public readonly User[] Users =
+    [
+        new()
+        {
+            Id = 1,
+            Login = "admin",
+            Password = UserService.Hash("admin", "todoapp-dev-salt"),
+            Role = "Admin"
+        },
+        new()
+        {
+            Id = 2,
+            Login = "dave",
+            Password = UserService.Hash("dave", "todoapp-dev-salt"),
+            Role = "User"
+        },
+        new()
+        {
+            Id = 3,
+            Login = "erin",
+            Password = UserService.Hash("erin", "todoapp-dev-salt"),
+            Role = "User"
+        }
+    ];
+
     public void Clear(ApplicationDbContext dbContext)
     {
         var tables = GetAll().Select(x => x.GetType()).Distinct().Reverse();
         foreach (var table in tables)
         {
             var entityType = dbContext.Model.FindEntityType(table);
-
             if (entityType != null)
-                dbContext.Database.ExecuteSqlRaw("DELETE FROM " + entityType.GetTableName());
+            {
+                // Table name comes from EF model metadata, not user input.
+#pragma warning disable EF1003
+                dbContext.Database.ExecuteSqlRaw("DELETE FROM \"" + entityType.GetTableName() + "\"");
+#pragma warning restore EF1003
+            }
         }
     }
 
@@ -55,11 +85,5 @@ public class DefaultSeeder : ISeeder
         });
     }
 
-    private static List<object> GetAll()
-    {
-        var all = new List<object>();
-        all.AddRange(TodoLists);
-        all.AddRange(Alarms);
-        return all;
-    }
+    private List<object> GetAll() => [..Users, ..TodoLists, ..Alarms];
 }

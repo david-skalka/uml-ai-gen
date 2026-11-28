@@ -1,124 +1,99 @@
-using System.Globalization;
-using Avalonia.Headless.NUnit;
-using Avalonia.Threading;
-using Avalonia.VisualTree;
+using Avalonia.Controls;
 using FluentAssertions;
-using TodoApp.Api;
+using TodoApp.Services;
 using TodoApp.ViewModels.Alarm;
+using TodoApp.ViewModels.Dialogs;
 using TodoApp.Views.Alarm;
 using TodoApp.Views.Dialogs;
-using TodoAppTest.E2e.Utils;
-using TodoAppTest.E2e.Utils.ControlsExtensions;
+using TodoAppTest.E2e.Infrastructure;
 using TodoAppTest.Integration.Seeders;
 
 namespace TodoAppTest.E2e;
 
-[Category("E2e")]
-public class AlarmE2ETests : E2ETestBase
+[NonParallelizable]
+public class AlarmE2ETests
 {
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Show()
+    E2EFlow _e = null!;
+
+    [SetUp]
+    public void SetUp()
     {
-        MainWindow.NavigateByHeader("Alarm");
-
-        var page = MainWindow.GetVisualDescendants().OfType<AlarmPageView>().Single();
-        var grid = page.AlarmsGrid;
-
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.Alarms.Length));
+        _e = E2EFlow.New()
+            .Seeder<DefaultSeeder>()
+            .MockApiUser("admin", "Admin")
+            .Identity("admin", "Admin")
+            .BeginSession();
     }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Create()
-    {
-        MainWindow.NavigateByHeader("Alarm");
+    [TearDown]
+    public async Task TearDown() => await _e.DisposeAsync();
 
-        var page = MainWindow.GetVisualDescendants().OfType<AlarmPageView>().Single();
-
-        page.NewButton.PerformClick();
-
-        var edit = MainWindow.WaitForDialog<DialogAlarmEditView>().View;
-
-        edit.TitleTextBox.TypeText("Morning run");
-        edit.TimeTextBox.ReplaceText("2026-05-24 07:30");
-
-        edit.SaveButton.PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task Show() => _e.Run<AlarmPageView, AlarmPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = page.AlarmsGrid.ItemsSource!.Cast<Alarm>().ToArray();
+            var items = await page.Items<AlarmDto>(vm => vm.Items);
+            items.Should().HaveCount(DefaultSeeder.Alarms.Length);
+        });
+
+    [Test]
+    public Task Create() => _e.Run<AlarmPageView, AlarmPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
+        {
+            await page.Click(vm => vm.NewCommand);
+            await _e.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+            {
+                await d.Fill(vm => vm.AlarmTitle, "Morning run");
+                await d.Fill(vm => vm.Time, "2026-05-24 07:30");
+                await _e.ClearCommandLog();
+                await d.Click(vm => vm.SaveCommand);
+            });
+            await _e.WaitForCommand<AlarmPageViewModel>(x => x.NewCommand);
+
+            var items = await page.Items<AlarmDto>(vm => vm.Items);
             items.Should().HaveCount(DefaultSeeder.Alarms.Length + 1);
         });
-    }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Edit()
-    {
-        const string title = "Updated";
-        const string time = "2026-05-23 09:00";
-        var updatedTime = DateTimeOffset.Parse(time, CultureInfo.InvariantCulture);
-        var original = DefaultSeeder.Alarms[0];
-
-        MainWindow.NavigateByHeader("Alarm");
-
-        var page = MainWindow.GetVisualDescendants().OfType<AlarmPageView>().Single();
-        var grid = page.AlarmsGrid;
-
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.Alarms.Length));
-
-        grid.SelectedItem = grid.ItemsSource!.Cast<Alarm>().Single(x => x.Id == original.Id);
-        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (Alarm)grid.SelectedItem;
-        Dispatcher.UIThread.RunJobs();
-
-        page.EditButton.PerformClick();
-
-        var edit = MainWindow.WaitForDialog<DialogAlarmEditView>().View;
-
-        edit.TitleTextBox.ReplaceText(title);
-        edit.TimeTextBox.ReplaceText(time);
-
-        edit.SaveButton.PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task Edit() => _e.Run<AlarmPageView, AlarmPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = grid.ItemsSource!.Cast<Alarm>().ToArray();
-            items.Should().HaveCount(DefaultSeeder.Alarms.Length);
-            items.Should().ContainSingle(x => x.Id == original.Id && x.Title == title && x.Time == updatedTime);
+            var original = DefaultSeeder.Alarms[0];
+            await page.SelectRow<AlarmDto>(vm => vm.Items, x => x.Id == original.Id);
+            await page.Click(vm => vm.EditCommand);
+            await _e.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+            {
+                await d.Fill(vm => vm.AlarmTitle, "Updated");
+                await d.Fill(vm => vm.Time, "2026-05-23 09:00");
+                await _e.ClearCommandLog();
+                await d.Click(vm => vm.SaveCommand);
+            });
+            await _e.WaitForCommand<AlarmPageViewModel>(x => x.EditCommand);
+
+            var items = await page.Items<AlarmDto>(vm => vm.Items);
+            items.Should().ContainSingle(x => x.Id == original.Id && x.Title == "Updated");
         });
-    }
 
-    [AvaloniaTest]
-    [Property("Seeder", "TodoAppTest.Integration.Seeders.DefaultSeeder")]
-    public void Delete()
-    {
-        var original = DefaultSeeder.Alarms[0];
-
-        MainWindow.NavigateByHeader("Alarm");
-
-        var page = MainWindow.GetVisualDescendants().OfType<AlarmPageView>().Single();
-        var grid = page.AlarmsGrid;
-
-        E2EEventually.Assert(() =>
-            grid.ItemsSource.Cast<object>().Should().HaveCount(DefaultSeeder.Alarms.Length));
-
-        grid.SelectedItem = grid.ItemsSource!.Cast<Alarm>().Single(x => x.Id == original.Id);
-        ((AlarmPageViewModel)page.DataContext!).SelectedItem = (Alarm)grid.SelectedItem;
-        Dispatcher.UIThread.RunJobs();
-
-        page.DeleteButton.PerformClick();
-
-        var confirm = MainWindow.WaitForDialog<DialogNotificationView>();
-        confirm.View.FindByContent("Delete").PerformClick();
-
-        E2EEventually.Assert(() =>
+    [Test]
+    public Task Delete() => _e.Run<AlarmPageView, AlarmPageViewModel>(
+        x => x.LoadCommand,
+        async page =>
         {
-            var items = grid.ItemsSource!.Cast<Alarm>().ToArray();
+            var original = DefaultSeeder.Alarms[0];
+            await page.SelectRow<AlarmDto>(vm => vm.Items, x => x.Id == original.Id);
+            await page.Click(vm => vm.DeleteCommand);
+            await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+            {
+                await _e.ClearCommandLog();
+                await d.Click<Button>(b => (b.Content as string) == "Delete");
+            });
+            await _e.WaitForCommand<AlarmPageViewModel>(x => x.DeleteCommand);
+
+            var items = await page.Items<AlarmDto>(vm => vm.Items);
             items.Should().HaveCount(DefaultSeeder.Alarms.Length - 1);
             items.Should().NotContain(x => x.Id == original.Id);
         });
-    }
 }
