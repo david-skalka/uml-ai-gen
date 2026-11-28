@@ -102,9 +102,11 @@ public class UsersController(
     }
 }
 
-public record ChangePasswordRequest
+public class ChangePasswordRequest
 {
-    [Required] public string OldPassword { get; init; } = string.Empty;
-    [Required] [MinLength(8)] public string NewPassword { get; init; } = string.Empty;
-    [Required] public string ConfirmNewPassword { get; init; } = string.Empty;
+    // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global
+    [Required] public string OldPassword { get; set; } = string.Empty;
+    [Required] [MinLength(8)] public string NewPassword { get; set; } = string.Empty;
+    [Required] public string ConfirmNewPassword { get; set; } = string.Empty;
+    // ReSharper restore AutoPropertyCanBeMadeGetOnly.Global
 }
