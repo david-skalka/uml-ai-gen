@@ -1,19 +1,19 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
-using TodoApp.Api;
-using TodoApp.Utils;
+using Refit;
 using TodoApp.ViewModels.Dialogs;
 
 namespace TodoApp.Services;
 
-public class ErrorHandlerService(IAppDialogService dialogService, ILogger<ErrorHandlerService> logger)
-    : IErrorHandlerService
+[ExcludeFromCodeCoverage]
+public class ErrorHandlerService(AppOverlayDialogService dialogService, ILogger<ErrorHandlerService> logger)
 {
     public async Task Handle(Exception ex)
     {
-        if (ex is ApiException { StatusCode: 400 } apiException)
+        if (ex is ApiException { StatusCode: System.Net.HttpStatusCode.BadRequest } apiException)
         {
-            logger.LogWarning("Validation error: {Response}", apiException.Response);
-            await dialogService.ShowValidationErrorsAsync(apiException.GetValidationErrors());
+            logger.LogWarning("Validation error: {Response}", apiException.Content);
+            await dialogService.ShowValidationErrorsAsync(apiException.Get400Error());
             return;
         }
 

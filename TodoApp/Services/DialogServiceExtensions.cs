@@ -6,7 +6,7 @@ namespace TodoApp.Services;
 public static class DialogServiceExtensions
 {
     public static Task<IDialogResult> ShowNotificationAsync(
-        this IAppDialogService dialogService,
+        this AppOverlayDialogService dialogService,
         string title,
         string message,
         List<DialogButton> buttons)
@@ -16,7 +16,7 @@ public static class DialogServiceExtensions
     }
 
     public static Task<IDialogResult> ShowValidationErrorsAsync(
-        this IAppDialogService dialogService,
+        this AppOverlayDialogService dialogService,
         IReadOnlyList<string> errors)
     {
         var parameters = new DialogParameters
