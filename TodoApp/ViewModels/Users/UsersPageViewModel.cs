@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Dialogs;
-using TodoApp.Views.Users;
 
 namespace TodoApp.ViewModels.Users;
 
@@ -70,7 +69,7 @@ public partial class UsersPageViewModel : ObservableObject, INavigationAware
 
     private async Task NewAsync()
     {
-        await _dialogService.ShowAsync<DialogUserEditView, DialogUserEditViewModel>(
+        await _dialogService.ShowAsync<DialogUserEditViewModel>(
             new DialogParameters
             {
                 { "item", new UserDto { Id = 0, Login = string.Empty, Role = AppRoles.User, Password = string.Empty } }
@@ -80,7 +79,7 @@ public partial class UsersPageViewModel : ObservableObject, INavigationAware
 
     private async Task EditAsync()
     {
-        await _dialogService.ShowAsync<DialogUserEditView, DialogUserEditViewModel>(
+        await _dialogService.ShowAsync<DialogUserEditViewModel>(
             new DialogParameters { { "item", SelectedItem } });
         await LoadCommand.ExecuteAsync(null);
     }

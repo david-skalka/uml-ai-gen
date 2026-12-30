@@ -1,37 +1,44 @@
-<u:UrsaWindow xmlns="https://github.com/avaloniaui"
-               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-               xmlns:u="https://irihi.tech/ursa"
-               xmlns:prism="http://prismlibrary.com/"
-               xmlns:core="using:TodoApp"
-               xmlns:vm="using:TodoApp.ViewModels.Shell"
-               xmlns:conv="using:TodoApp.Converters"
-               xmlns:services="using:TodoApp.Services"
-               x:Class="TodoApp.Views.Shell.MainWindow"
-               x:DataType="vm:MainWindowViewModel"
-               Title="Todo App"
-               Width="1200"
-               Height="800">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:prism="http://prismlibrary.com/"
+        xmlns:core="using:TodoApp"
+        xmlns:vm="using:TodoApp.ViewModels.Shell"
+        xmlns:conv="using:TodoApp.Converters"
+        xmlns:services="using:TodoApp.Services"
+        xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+        x:Class="TodoApp.Views.Shell.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Todo App"
+        Width="1200"
+        Height="800"
+        Background="{DynamicResource WindowBackgroundColor}">
 
   <Panel>
     <DockPanel>
       <Border DockPanel.Dock="Top"
-              Theme="{DynamicResource CardBorder}"
-              Padding="12,8"
-              CornerRadius="0">
+              Background="{DynamicResource CardBackgroundColor}"
+              BorderBrush="{DynamicResource BorderColor}"
+              BorderThickness="0,0,0,1"
+              Padding="12,8">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="H4"
+          <TextBlock Classes="h4"
                      Text="Todo App"
                      VerticalAlignment="Center" />
 
-          <Button x:Name="MenuButton"
-                  x:FieldModifier="public"
-                  Grid.Column="1"
-                  Classes="Flat"
-                  Content="☰"
-                  FontSize="20"
-                  Padding="10,4"
+          <Button Grid.Column="1"
+                  Classes="Ghost Icon"
+                  Width="40"
+                  Height="40"
+                  Padding="8"
                   VerticalAlignment="Center"
                   ToolTip.Tip="Menu">
+            <Path Width="20"
+                  Height="14"
+                  Stretch="Uniform"
+                  Stroke="{DynamicResource ForegroundColor}"
+                  StrokeThickness="2"
+                  StrokeLineCap="Round"
+                  Data="M2,3 H22 M2,12 H22 M2,21 H22" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
                 <MenuItem Header="Home"
@@ -67,6 +74,6 @@
                       prism:RegionManager.RegionName="{x:Static core:RegionNames.ContentRegion}" />
     </DockPanel>
 
-    <u:OverlayDialogHost />
+    <shadui:DialogHost Manager="{Binding DialogManager}" />
   </Panel>
-</u:UrsaWindow>
+</Window>

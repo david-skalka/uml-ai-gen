@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TodoApp.ViewModels.Dialogs"
              xmlns:controls="using:TodoApp.Controls"
-             xmlns:components="using:TodoApp.Views.Components"
              x:Class="TodoApp.Views.Dialogs.DialogNotificationView"
              x:Name="Root"
              x:DataType="vm:DialogNotificationViewModel"
@@ -19,7 +18,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DialogButton">
             <Button Content="{Binding Label}"
-                    Classes="Tertiary"
+                    Classes="Outline"
                     Margin="8,0,0,0"
                     Command="{Binding #Root.((vm:DialogNotificationViewModel)DataContext).ClickButtonCommand, FallbackValue={x:Null}}"
                     CommandParameter="{Binding Result}" />
@@ -32,8 +31,22 @@
       <TextBlock Text="{Binding Message}"
                  TextWrapping="Wrap"
                  IsVisible="{Binding !HasErrors}" />
-      <components:ValidationErrorsView Errors="{Binding Errors}"
-                                       IsVisible="{Binding HasErrors}" />
+      <ItemsControl ItemsSource="{Binding Errors}"
+                    IsVisible="{Binding HasErrors}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}"
+                       Classes="Error"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,4" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </Grid>
   </controls:DialogWrapper>
 </UserControl>

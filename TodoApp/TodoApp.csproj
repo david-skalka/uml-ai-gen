@@ -8,14 +8,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Irihi.Ursa" Version="2.1.0" />
-        <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.1.0" />
+        <PackageReference Include="ShadUI" Version="0.2.4" />
         <PackageReference Include="Packaging.Targets">
             <Version>0.1.232-*</Version>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="Semi.Avalonia" Version="$(AvaloniaVersion)" />
-        <PackageReference Include="Semi.Avalonia.DataGrid" Version="$(AvaloniaVersion)" />
     </ItemGroup>
 
     <ItemGroup>

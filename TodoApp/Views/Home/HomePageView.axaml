@@ -5,7 +5,7 @@
              x:DataType="vm:HomePageViewModel">
   <Panel>
     <TextBlock Text="Welcome"
-               Classes="H3"
+               Classes="h3"
                HorizontalAlignment="Center"
                VerticalAlignment="Center" />
   </Panel>

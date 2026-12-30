@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Irihi.Avalonia.Shared.Contracts;
 using TodoApp.Infrastructure;
+using TodoApp.Services;
 
 namespace TodoApp.ViewModels.Dialogs;
 
@@ -13,10 +13,8 @@ public class DialogButton(string label, ButtonResult result)
     public ButtonResult Result { get; set; } = result;
 }
 
-public sealed partial class DialogNotificationViewModel : ObservableObject, IDialogAware, IDialogContext
+public sealed partial class DialogNotificationViewModel : ObservableObject, IDialogAware, ICloseableDialog
 {
-    private EventHandler<object?>? _dialogRequestClose;
-
     [ObservableProperty] private ObservableCollection<DialogButton> _buttons = [];
 
     [ObservableProperty] private IReadOnlyList<string> _errors = [];
@@ -34,17 +32,11 @@ public sealed partial class DialogNotificationViewModel : ObservableObject, IDia
             nameof(ClickButtonCommand), false);
     }
 
+    public event EventHandler<object>? CloseRequested;
+
     public IRelayCommand<ButtonResult> ClickButtonCommand { get; }
 
     public DialogCloseListener RequestClose { get; }
-
-    event EventHandler<object?>? IDialogContext.RequestClose
-    {
-        add => _dialogRequestClose += value;
-        remove => _dialogRequestClose -= value;
-    }
-
-    public void Close() => CloseDialog(new DialogResult(ButtonResult.Cancel));
 
     public bool CanCloseDialog() => true;
 
@@ -62,16 +54,13 @@ public sealed partial class DialogNotificationViewModel : ObservableObject, IDia
 
         Errors = [];
         if (parameters.ContainsKey("errors"))
-            Errors = parameters.GetValue<IEnumerable<string>>("errors").ToList();
+            Errors = [.. parameters.GetValue<IEnumerable<string>>("errors")];
 
         HasErrors = Errors.Count > 0;
-        Buttons = new ObservableCollection<DialogButton>(parameters.GetValue<IEnumerable<DialogButton>>("buttons"));
+        Buttons = [.. parameters.GetValue<IEnumerable<DialogButton>>("buttons")];
     }
 
-    private void ClickButton(ButtonResult result)
-    {
-        CloseDialog(new DialogResult(result));
-    }
+    private void ClickButton(ButtonResult result) => CloseDialog(new DialogResult(result));
 
-    private void CloseDialog(IDialogResult result) => _dialogRequestClose?.Invoke(this, result);
+    private void CloseDialog(IDialogResult result) => CloseRequested?.Invoke(this, result);
 }

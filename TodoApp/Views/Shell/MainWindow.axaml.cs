@@ -1,8 +1,8 @@
-using Ursa.Controls;
+using Avalonia.Controls;
 
 namespace TodoApp.Views.Shell;
 
-public partial class MainWindow : UrsaWindow
+public partial class MainWindow : Window
 {
     public MainWindow()
     {

@@ -1,55 +1,51 @@
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Primitives;
-using TodoApp.UrsaPrism;
-using Ursa.Controls;
+using ShadUI;
 using DialogResult = Prism.Dialogs.DialogResult;
 
 namespace TodoApp.Services;
 
 public sealed class AppOverlayDialogService(
-    IUrsaOverlayDialogService overlayDialogs,
+    DialogManager dialogManager,
     IContainerExtension container)
 {
-    public async Task<IDialogResult> ShowAsync<TView, TViewModel>(IDialogParameters parameters)
-        where TView : Control
+    public async Task<IDialogResult> ShowAsync<TViewModel>(IDialogParameters parameters)
         where TViewModel : class, IDialogAware
     {
         var dialogAware = container.Resolve<TViewModel>();
         dialogAware.OnDialogOpened(parameters);
 
-        var result = await overlayDialogs.ShowCustomAsync<IDialogResult>(
-            typeof(TView).Name,
-            dialogAware,
-            null,
-            new OverlayDialogOptions
-            {
-                CanLightDismiss = false,
-                CanDragMove = false,
-                IsCloseButtonVisible = false,
-                HorizontalAnchor = HorizontalPosition.Center,
-                VerticalAnchor = VerticalPosition.Center,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                TopLevelHashCode = ResolveTopLevel()?.GetHashCode()
-            });
+        var tcs = new TaskCompletionSource<IDialogResult>();
+        var completed = false;
 
-        if (dialogAware.CanCloseDialog())
-            dialogAware.OnDialogClosed();
+        if (dialogAware is ICloseableDialog closeableDialog)
+            closeableDialog.CloseRequested += OnCloseRequested;
 
-        return result ?? new DialogResult(ButtonResult.Cancel);
-    }
+        dialogManager
+            .CreateDialog(dialogAware)
+            .WithCancelCallback(() => Complete(new DialogResult(ButtonResult.Cancel)))
+            .WithMaxWidth(920)
+            .Show();
 
-    private static TopLevel? ResolveTopLevel()
-    {
-        return Application.Current?.ApplicationLifetime switch
+        return await tcs.Task;
+
+        void Complete(IDialogResult result)
         {
-            IClassicDesktopStyleApplicationLifetime desktop => desktop.MainWindow,
-            ISingleViewApplicationLifetime single => TopLevel.GetTopLevel(single.MainView),
-            _ => (Application.Current as App)?.Shell is { } shell
-                ? TopLevel.GetTopLevel(shell)
-                : null
-        };
+            if (completed)
+                return;
+            completed = true;
+
+            if (dialogAware is ICloseableDialog closeable)
+                closeable.CloseRequested -= OnCloseRequested;
+
+            var success = result.Result != ButtonResult.Cancel;
+            dialogManager.Close(dialogAware, new CloseDialogOptions { Success = success });
+
+            if (dialogAware.CanCloseDialog())
+                dialogAware.OnDialogClosed();
+
+            tcs.TrySetResult(result);
+        }
+
+        void OnCloseRequested(object? sender, object result) =>
+            Complete(result as IDialogResult ?? new DialogResult(ButtonResult.Cancel));
     }
 }

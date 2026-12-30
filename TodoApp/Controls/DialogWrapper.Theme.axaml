@@ -13,7 +13,7 @@
               Background="{TemplateBinding Background}">
           <TextBlock Grid.Row="0"
                      Text="{TemplateBinding Title}"
-                     Classes="H5"
+                     Classes="h4"
                      TextWrapping="Wrap"
                      Margin="0,0,0,12"
                      IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Dialogs;
-using TodoApp.Views.TodoList;
 
 namespace TodoApp.ViewModels.TodoList;
 
@@ -73,7 +72,7 @@ public partial class TodoListPageViewModel : ObservableObject, INavigationAware
 
     private async Task NewAsync()
     {
-        await _dialogService.ShowAsync<DialogTodoListEditView, DialogTodoListEditViewModel>(
+        await _dialogService.ShowAsync<DialogTodoListEditViewModel>(
             new DialogParameters
             {
                 { "item", new TodoListDto { Id = 0, Name = string.Empty, Description = string.Empty } }
@@ -83,7 +82,7 @@ public partial class TodoListPageViewModel : ObservableObject, INavigationAware
 
     private async Task EditAsync()
     {
-        await _dialogService.ShowAsync<DialogTodoListEditView, DialogTodoListEditViewModel>(
+        await _dialogService.ShowAsync<DialogTodoListEditViewModel>(
             new DialogParameters { { "item", SelectedItem! } });
         await LoadCommand.ExecuteAsync(null);
     }
@@ -108,7 +107,7 @@ public partial class TodoListPageViewModel : ObservableObject, INavigationAware
 
     private async Task GroupByNameAsync()
     {
-        var dialogResult = await _dialogService.ShowAsync<DialogGroupByNameView, DialogGroupByNameViewModel>(
+        var dialogResult = await _dialogService.ShowAsync<DialogGroupByNameViewModel>(
             new DialogParameters { { "includeArchived", false } });
 
         if (dialogResult.Result != ButtonResult.OK)

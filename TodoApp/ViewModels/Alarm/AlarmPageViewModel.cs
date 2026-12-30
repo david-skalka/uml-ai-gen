@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Dialogs;
-using TodoApp.Views.Alarm;
 
 namespace TodoApp.ViewModels.Alarm;
 
@@ -67,7 +66,7 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
 
     private async Task NewAsync()
     {
-        await _dialogService.ShowAsync<DialogAlarmEditView, DialogAlarmEditViewModel>(
+        await _dialogService.ShowAsync<DialogAlarmEditViewModel>(
             new DialogParameters
             {
                 { "item", new AlarmDto { Id = 0, Title = string.Empty, Time = DateTimeOffset.Now } }
@@ -77,7 +76,7 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
 
     private async Task EditAsync()
     {
-        await _dialogService.ShowAsync<DialogAlarmEditView, DialogAlarmEditViewModel>(
+        await _dialogService.ShowAsync<DialogAlarmEditViewModel>(
             new DialogParameters { { "item", SelectedItem! } });
         await LoadCommand.ExecuteAsync(null);
     }

@@ -1,6 +1,5 @@
 using TodoApp.Infrastructure;
 using TodoApp.ViewModels.Dialogs;
-using TodoApp.Views.Dialogs;
 
 namespace TodoApp.Services;
 
@@ -22,7 +21,7 @@ public sealed class LoadingService(AppOverlayDialogService dialogService, Messag
                 return;
         }
 
-        _ = dialogService.ShowAsync<DialogLoadingView, DialogLoadingViewModel>(
+        _ = dialogService.ShowAsync<DialogLoadingViewModel>(
             new DialogParameters());
     }
 
