@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Prism.DryIoc;
 using Refit;
 using Serilog;
+using ShadUI;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.ViewModels.Alarm;
@@ -24,7 +25,6 @@ using TodoApp.Views.Login;
 using TodoApp.Views.Shell;
 using TodoApp.Views.TodoList;
 using TodoApp.Views.Users;
-using TodoApp.UrsaPrism;
 
 namespace TodoApp;
 
@@ -96,17 +96,18 @@ public class App : PrismApplication
         containerRegistry.RegisterSingleton<ITodoAppApi>(_ =>
             RestService.ForGenerated<ITodoAppApi>(http, refit));
 
-        containerRegistry.RegisterUrsaDialogService();
-        containerRegistry.RegisterUrsaDialogView<DialogNotificationView>(nameof(DialogNotificationView));
-        containerRegistry.RegisterUrsaDialogView<DialogLoadingView>(nameof(DialogLoadingView));
-        containerRegistry.RegisterUrsaDialogView<DialogTodoListEditView>(nameof(DialogTodoListEditView));
-        containerRegistry.RegisterUrsaDialogView<DialogGroupByNameView>(nameof(DialogGroupByNameView));
-        containerRegistry.RegisterUrsaDialogView<DialogAlarmEditView>(nameof(DialogAlarmEditView));
-        containerRegistry.RegisterUrsaDialogView<DialogUserEditView>(nameof(DialogUserEditView));
+        var dialogManager = new DialogManager()
+            .Register<DialogNotificationView, DialogNotificationViewModel>()
+            .Register<DialogLoadingView, DialogLoadingViewModel>()
+            .Register<DialogTodoListEditView, DialogTodoListEditViewModel>()
+            .Register<DialogGroupByNameView, DialogGroupByNameViewModel>()
+            .Register<DialogAlarmEditView, DialogAlarmEditViewModel>()
+            .Register<DialogUserEditView, DialogUserEditViewModel>();
+        containerRegistry.RegisterInstance(dialogManager);
 
         containerRegistry.RegisterSingleton<AppOverlayDialogService>(c =>
             new AppOverlayDialogService(
-                c.Resolve<IUrsaOverlayDialogService>(),
+                c.Resolve<DialogManager>(),
                 c.Resolve<IContainerExtension>()));
 
         containerRegistry.RegisterSingleton<ErrorHandlerService>(c =>
@@ -130,7 +131,8 @@ public class App : PrismApplication
                 c.Resolve<IRegionManager>(),
                 c.Resolve<IdentityService>(),
                 c.Resolve<MessageBus>(),
-                c.Resolve<CommandFactory>()));
+                c.Resolve<CommandFactory>(),
+                c.Resolve<DialogManager>()));
 
         containerRegistry.RegisterSingleton<LoginPageViewModel>(c =>
             new LoginPageViewModel(

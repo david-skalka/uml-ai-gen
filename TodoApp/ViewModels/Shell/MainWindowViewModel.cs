@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ShadUI;
 using TodoApp.Infrastructure;
 using TodoApp.Services;
 using TodoApp.Views.Login;
@@ -20,10 +21,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         IRegionManager regionManager,
         IdentityService identity,
         MessageBus messageBus,
-        CommandFactory commandFactory)
+        CommandFactory commandFactory,
+        DialogManager dialogManager)
     {
         _regionManager = regionManager;
         _identity = identity;
+        DialogManager = dialogManager;
         _authSubscription = messageBus.Listen<AuthChangedMessage>()
             .Subscribe(_ => SyncAuth());
 
@@ -41,6 +44,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         SyncAuth();
     }
+
+    public DialogManager DialogManager { get; }
 
     public IRelayCommand<string> NavigateCommand { get; }
 

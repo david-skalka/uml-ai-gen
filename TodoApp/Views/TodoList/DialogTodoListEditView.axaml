@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:u="https://irihi.tech/ursa"
              xmlns:vm="using:TodoApp.ViewModels.TodoList"
              xmlns:controls="using:TodoApp.Controls"
              xmlns:components="using:TodoApp.Views.Components"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
              x:Class="TodoApp.Views.TodoList.DialogTodoListEditView"
              x:DataType="vm:DialogTodoListEditViewModel"
              Background="Transparent">
@@ -12,37 +12,30 @@
     <controls:DialogWrapper.Footer>
       <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
         <Button Grid.Column="0"
-                Classes="Tertiary"
+                Classes="Outline"
                 Content="Cancel"
                 Command="{Binding CancelCommand}"
-                Theme="{DynamicResource OutlineButton}"
                 HorizontalAlignment="Stretch" />
         <Button Grid.Column="1"
                 Classes="Primary"
                 Content="Save"
                 Command="{Binding SaveCommand}"
-                Theme="{DynamicResource SolidButton}"
                 HorizontalAlignment="Stretch" />
       </Grid>
     </controls:DialogWrapper.Footer>
 
     <StackPanel Spacing="12">
-      <u:Form HorizontalAlignment="Stretch" LabelPosition="Top">
-        <u:Form.ItemsPanel>
-          <ItemsPanelTemplate>
-            <Grid ColumnDefinitions="*"
-                  RowDefinitions="Auto, Auto" />
-          </ItemsPanelTemplate>
-        </u:Form.ItemsPanel>
-        <u:FormItem Grid.Row="0" Label="Name">
-          <TextBox Text="{Binding Name}" />
-        </u:FormItem>
-        <u:FormItem Grid.Row="1" Label="Description">
-          <TextBox AcceptsReturn="True"
-                   MinHeight="100"
-                   Text="{Binding Description}" />
-        </u:FormItem>
-      </u:Form>
+      <Grid RowDefinitions="Auto, Auto"
+            RowSpacing="12">
+        <TextBox Grid.Row="0"
+                 Text="{Binding Name}"
+                 shadui:ControlAssist.Label="Name" />
+        <TextBox Grid.Row="1"
+                 AcceptsReturn="True"
+                 MinHeight="100"
+                 Text="{Binding Description}"
+                 shadui:ControlAssist.Label="Description" />
+      </Grid>
 
       <components:ValidationErrorsView Errors="{Binding ValidationErrors}" />
     </StackPanel>

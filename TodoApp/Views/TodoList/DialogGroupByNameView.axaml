@@ -10,22 +10,20 @@
     <controls:DialogWrapper.Footer>
       <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
         <Button Grid.Column="0"
-                Classes="Tertiary"
+                Classes="Outline"
                 Content="Cancel"
                 Command="{Binding CancelCommand}"
-                Theme="{DynamicResource OutlineButton}"
                 HorizontalAlignment="Stretch" />
         <Button Grid.Column="1"
                 Classes="Primary"
                 Content="Run"
                 Command="{Binding RunCommand}"
-                Theme="{DynamicResource SolidButton}"
                 HorizontalAlignment="Stretch" />
       </Grid>
     </controls:DialogWrapper.Footer>
 
     <StackPanel Spacing="12">
-      <TextBlock Opacity="0.65"
+      <TextBlock Classes="Muted"
                  Text="Extra operation from the UML model — groups todo lists by name."
                  TextWrapping="Wrap" />
       <CheckBox Content="Include archived"

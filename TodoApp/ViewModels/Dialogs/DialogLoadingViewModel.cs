@@ -1,13 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Irihi.Avalonia.Shared.Contracts;
 using TodoApp.Infrastructure;
+using TodoApp.Services;
 
 namespace TodoApp.ViewModels.Dialogs;
 
-public sealed class DialogLoadingViewModel : ObservableObject, IDialogAware, IDialogContext
+public sealed class DialogLoadingViewModel : ObservableObject, IDialogAware, ICloseableDialog
 {
     private readonly IDisposable _closeSubscription;
-    private EventHandler<object?>? _dialogRequestClose;
 
     public DialogLoadingViewModel(MessageBus messageBus)
     {
@@ -15,6 +14,8 @@ public sealed class DialogLoadingViewModel : ObservableObject, IDialogAware, IDi
         _closeSubscription = messageBus.Listen<CloseLoadingMessage>()
             .Subscribe(_ => CloseDialog(new DialogResult(ButtonResult.OK)));
     }
+
+    public event EventHandler<object>? CloseRequested;
 
     public DialogCloseListener RequestClose { get; }
 
@@ -26,13 +27,5 @@ public sealed class DialogLoadingViewModel : ObservableObject, IDialogAware, IDi
     {
     }
 
-    event EventHandler<object?>? IDialogContext.RequestClose
-    {
-        add => _dialogRequestClose += value;
-        remove => _dialogRequestClose -= value;
-    }
-
-    public void Close() => CloseDialog(new DialogResult(ButtonResult.Cancel));
-
-    private void CloseDialog(IDialogResult result) => _dialogRequestClose?.Invoke(this, result);
+    private void CloseDialog(IDialogResult result) => CloseRequested?.Invoke(this, result);
 }

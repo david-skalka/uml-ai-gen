@@ -1,22 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:u="https://irihi.tech/ursa"
              xmlns:converters="using:TodoApp.Converters"
              x:Class="TodoApp.Views.Components.ValidationErrorsView"
              x:Name="Root">
 
-  <u:Banner Classes="Bordered"
-            Header="Validation errors"
-            Type="Error"
-            ShowIcon="True"
-            IsVisible="{Binding Errors, ElementName=Root, Converter={x:Static converters:CollectionNotEmptyConverter.Instance}}">
-    <ItemsControl ItemsSource="{Binding Errors, ElementName=Root}">
+  <Grid RowDefinitions="Auto,Auto"
+        RowSpacing="4"
+        IsVisible="{Binding Errors, ElementName=Root, Converter={x:Static converters:CollectionNotEmptyConverter.Instance}}">
+    <TextBlock Grid.Row="0"
+               Text="Validation errors"
+               Classes="Small Error" />
+    <ItemsControl Grid.Row="1"
+                  ItemsSource="{Binding Errors, ElementName=Root}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="1" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate>
           <TextBlock Text="{Binding}"
-                     TextWrapping="Wrap" />
+                     Classes="Caption Error"
+                     TextWrapping="Wrap"
+                     Margin="0,0,0,4" />
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-  </u:Banner>
+  </Grid>
 </UserControl>

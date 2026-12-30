@@ -1,5 +1,4 @@
 using TodoApp.ViewModels.Dialogs;
-using TodoApp.Views.Dialogs;
 
 namespace TodoApp.Services;
 
@@ -12,7 +11,7 @@ public static class DialogServiceExtensions
         List<DialogButton> buttons)
     {
         var parameters = new DialogParameters { { "title", title }, { "message", message }, { "buttons", buttons } };
-        return dialogService.ShowAsync<DialogNotificationView, DialogNotificationViewModel>(parameters);
+        return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
     }
 
     public static Task<IDialogResult> ShowValidationErrorsAsync(
@@ -25,6 +24,6 @@ public static class DialogServiceExtensions
             { "errors", errors.ToList() },
             { "buttons", new List<DialogButton> { new("Ok", ButtonResult.OK) } }
         };
-        return dialogService.ShowAsync<DialogNotificationView, DialogNotificationViewModel>(parameters);
+        return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
     }
 }
