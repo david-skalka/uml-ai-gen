@@ -10,7 +10,7 @@
 
   <controls:DialogWrapper Title="User" PreferredMaxWidth="400">
     <controls:DialogWrapper.Footer>
-      <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+      <Grid ColumnDefinitions="*,*">
         <Button Grid.Column="0"
                 Classes="Outline"
                 Content="Cancel"
