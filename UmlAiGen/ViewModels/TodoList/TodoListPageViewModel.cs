@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UmlAiGen.Infrastructure;
+using UmlAiGen.Sdk.Infrastructure;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Dialogs;
 

@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.GestureRecognizers;
 
-namespace UmlAiGen.Input.GestureRecognizers;
+namespace UmlAiGen.Sdk.Input.GestureRecognizers;
 
 public class BrowserScrollGestureRecognizer : GestureRecognizer
 {

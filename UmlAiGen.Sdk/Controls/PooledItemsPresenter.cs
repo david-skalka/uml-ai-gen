@@ -5,9 +5,9 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using UmlAiGen.Input.GestureRecognizers;
+using UmlAiGen.Sdk.Input.GestureRecognizers;
 
-namespace UmlAiGen.Controls;
+namespace UmlAiGen.Sdk.Controls;
 
 public sealed class PooledItemsPresenter : Canvas
 {

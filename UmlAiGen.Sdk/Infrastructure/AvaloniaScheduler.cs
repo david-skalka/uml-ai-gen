@@ -2,7 +2,7 @@ using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using Avalonia.Threading;
 
-namespace UmlAiGen.Infrastructure;
+namespace UmlAiGen.Sdk.Infrastructure;
 
 public sealed class AvaloniaScheduler : IScheduler
 {

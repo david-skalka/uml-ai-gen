@@ -5,11 +5,11 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
-using UmlAiGen.Infrastructure;
+using UmlAiGen.Sdk.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace UmlAiGen.Controls;
+namespace UmlAiGen.Sdk.Controls;
 
 public static class AsyncImageBehavior
 {
