@@ -45,6 +45,10 @@
                           Command="{Binding NavigateCommand}"
                           CommandParameter="HomePageView"
                           IsVisible="{Binding IsAuthenticated}" />
+                <MenuItem Header="Gallery"
+                          Command="{Binding NavigateCommand}"
+                          CommandParameter="GalleryPageView"
+                          IsVisible="{Binding IsAuthenticated}" />
                 <MenuItem Header="Todo List"
                           Command="{Binding NavigateCommand}"
                           CommandParameter="TodoListPageView"

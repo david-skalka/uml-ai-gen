@@ -51,6 +51,13 @@ public class UserDto
     public string Role { get; set; } = "";
 }
 
+public class GalleryItemDto
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string ImageUrl { get; set; } = "";
+}
+
 public class ChangePasswordRequestDto
 {
     public string OldPassword { get; set; } = "";

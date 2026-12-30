@@ -7,11 +7,13 @@ using Prism.DryIoc;
 using Refit;
 using Serilog;
 using ShadUI;
+using UmlAiGen.Controls;
 using UmlAiGen.Infrastructure;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Alarm;
 using UmlAiGen.ViewModels.ChangePassword;
 using UmlAiGen.ViewModels.Dialogs;
+using UmlAiGen.ViewModels.Gallery;
 using UmlAiGen.ViewModels.Home;
 using UmlAiGen.ViewModels.Login;
 using UmlAiGen.ViewModels.Shell;
@@ -20,6 +22,7 @@ using UmlAiGen.ViewModels.Users;
 using UmlAiGen.Views.Alarm;
 using UmlAiGen.Views.ChangePassword;
 using UmlAiGen.Views.Dialogs;
+using UmlAiGen.Views.Gallery;
 using UmlAiGen.Views.Home;
 using UmlAiGen.Views.Login;
 using UmlAiGen.Views.Shell;
@@ -85,12 +88,15 @@ public class App : PrismApplication
         ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
         containerRegistry.RegisterInstance(loggerFactory);
         containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
+        AsyncImageBehavior.Logger = loggerFactory.CreateLogger(typeof(AsyncImageBehavior).FullName!);
 
         var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity)
         {
             InnerHandler = new HttpClientHandler()
         });
         containerRegistry.RegisterInstance(http);
+        containerRegistry.RegisterInstance<Func<string, CancellationToken, Task<byte[]>>>(
+            http.GetByteArrayAsync);
 
         var refit = RefitSettings.CamelCase().UseJsonContext(UmlAiGenJsonContext.Default);
         containerRegistry.RegisterSingleton<IUmlAiGenApi>(_ =>
@@ -144,6 +150,12 @@ public class App : PrismApplication
 
         containerRegistry.RegisterSingleton<HomePageViewModel>(_ => new HomePageViewModel());
 
+        containerRegistry.RegisterSingleton<GalleryPageViewModel>(c =>
+            new GalleryPageViewModel(
+                c.Resolve<IUmlAiGenApi>(),
+                c.Resolve<Func<string, CancellationToken, Task<byte[]>>>(),
+                c.Resolve<CommandFactory>()));
+
         containerRegistry.RegisterSingleton<TodoListPageViewModel>(c =>
             new TodoListPageViewModel(
                 c.Resolve<IUmlAiGenApi>(),
@@ -171,6 +183,7 @@ public class App : PrismApplication
 
         containerRegistry.RegisterForNavigation<LoginPageView, LoginPageViewModel>();
         containerRegistry.RegisterForNavigation<HomePageView, HomePageViewModel>();
+        containerRegistry.RegisterForNavigation<GalleryPageView, GalleryPageViewModel>();
         containerRegistry.RegisterForNavigation<TodoListPageView, TodoListPageViewModel>();
         containerRegistry.RegisterForNavigation<AlarmPageView, AlarmPageViewModel>();
         containerRegistry.RegisterForNavigation<UsersPageView, UsersPageViewModel>();

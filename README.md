@@ -22,8 +22,8 @@ Entity and action definitions live in [`todo-list.puml`](todo-list.puml).
 ## Build and test
 
 ```bash
-dotnet restore umlaigen.sln
-dotnet build umlaigen.sln
+dotnet restore UmlAiGen.sln
+dotnet build UmlAiGen.sln
 dotnet test UmlAiGenTest
 ```
 

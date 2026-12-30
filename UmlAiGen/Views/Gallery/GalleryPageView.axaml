@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UmlAiGen.ViewModels.Gallery"
+             xmlns:svc="using:UmlAiGen.Services"
+             xmlns:controls="using:UmlAiGen.Controls"
+             x:Class="UmlAiGen.Views.Gallery.GalleryPageView"
+             x:Name="Root"
+             x:DataType="vm:GalleryPageViewModel">
+  <Grid Margin="12" RowDefinitions="Auto,*" RowSpacing="10">
+    <TextBlock Text="{Binding ResultCount, StringFormat=Items: {0}}"
+               Classes="Muted"
+               VerticalAlignment="Center" />
+
+    <controls:PooledItemsPresenter Grid.Row="1"
+                                   ItemsSource="{Binding Items}"
+                                   ItemHeight="136">
+      <controls:PooledItemsPresenter.ItemTemplate>
+        <DataTemplate x:DataType="svc:GalleryItemDto">
+          <Border Margin="0,0,0,8"
+                  Padding="12"
+                  Height="128"
+                  Background="{DynamicResource CardBackgroundColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  ClipToBounds="True">
+            <Grid ColumnDefinitions="96,*" ColumnSpacing="12">
+              <Border Grid.Column="0"
+                      Width="96"
+                      Height="96"
+                      Background="Black"
+                      ClipToBounds="True">
+                <Image Width="96"
+                       Height="96"
+                       Stretch="UniformToFill"
+                       controls:AsyncImageBehavior.Fetch="{Binding #Root.((vm:GalleryPageViewModel)DataContext).Fetch, FallbackValue={x:Null}}"
+                       controls:AsyncImageBehavior.DecodeWidth="192"
+                       controls:AsyncImageBehavior.Url="{Binding ImageUrl}" />
+              </Border>
+              <StackPanel Grid.Column="1"
+                          VerticalAlignment="Center"
+                          Spacing="4">
+                <TextBlock Classes="h4"
+                           Text="{Binding Title}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="Muted"
+                           Text="{Binding ImageUrl}"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </controls:PooledItemsPresenter.ItemTemplate>
+    </controls:PooledItemsPresenter>
+  </Grid>
+</UserControl>

@@ -49,4 +49,7 @@ public interface IUmlAiGenApi
 
     [Delete("/api/alarms/{id}")]
     Task AlarmsDeleteAsync(int id);
+
+    [Get("/api/gallery")]
+    Task<List<GalleryItemDto>> GalleryGetAllAsync();
 }

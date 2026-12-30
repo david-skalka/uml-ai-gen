@@ -23,10 +23,10 @@ jobs:
           dotnet-version: 9.0.x
 
       - name: Restore
-        run: dotnet restore umlaigen.sln
+        run: dotnet restore UmlAiGen.sln
 
       - name: Build
-        run: dotnet build umlaigen.sln --configuration Release --no-restore
+        run: dotnet build UmlAiGen.sln --configuration Release --no-restore
 
       - name: Test
         run: >-
@@ -42,7 +42,7 @@ jobs:
         run: dotnet tool install --global JetBrains.ReSharper.GlobalTools || dotnet tool update --global JetBrains.ReSharper.GlobalTools
 
       - name: Run InspectCode
-        run: jb inspectcode --format=Text --output=inspect_report.txt umlaigen.sln
+        run: ./inspectcode.sh
 
       - name: Validate InspectCode Report
         run: |
