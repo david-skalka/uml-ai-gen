@@ -1,0 +1,6 @@
+@UmlAiGenApi_HostAddress = http://localhost:5278
+
+GET {{UmlAiGenApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

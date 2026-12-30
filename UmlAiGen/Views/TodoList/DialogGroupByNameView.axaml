@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UmlAiGen.ViewModels.TodoList"
+             xmlns:controls="using:UmlAiGen.Controls"
+             x:Class="UmlAiGen.Views.TodoList.DialogGroupByNameView"
+             x:DataType="vm:DialogGroupByNameViewModel"
+             Background="Transparent">
+
+  <controls:DialogWrapper Title="GroupByName" PreferredMaxWidth="480">
+    <controls:DialogWrapper.Footer>
+      <Grid ColumnDefinitions="*,*">
+        <Button Grid.Column="0"
+                Classes="Outline"
+                Content="Cancel"
+                Command="{Binding CancelCommand}"
+                HorizontalAlignment="Stretch" />
+        <Button Grid.Column="1"
+                Classes="Primary"
+                Content="Run"
+                Command="{Binding RunCommand}"
+                HorizontalAlignment="Stretch" />
+      </Grid>
+    </controls:DialogWrapper.Footer>
+
+    <StackPanel Spacing="12">
+      <TextBlock Classes="Muted"
+                 Text="Extra operation from the UML model — groups todo lists by name."
+                 TextWrapping="Wrap" />
+      <CheckBox Content="Include archived"
+                IsChecked="{Binding IncludeArchived}" />
+    </StackPanel>
+  </controls:DialogWrapper>
+</UserControl>

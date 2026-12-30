@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UmlAiGen.ViewModels.Users"
+             xmlns:controls="using:UmlAiGen.Controls"
+             xmlns:components="using:UmlAiGen.Views.Components"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             x:Class="UmlAiGen.Views.Users.DialogUserEditView"
+             x:DataType="vm:DialogUserEditViewModel"
+             Background="Transparent">
+
+  <controls:DialogWrapper Title="User" PreferredMaxWidth="400">
+    <controls:DialogWrapper.Footer>
+      <Grid ColumnDefinitions="*,*">
+        <Button Grid.Column="0"
+                Classes="Outline"
+                Content="Cancel"
+                Command="{Binding CancelCommand}"
+                HorizontalAlignment="Stretch" />
+        <Button Grid.Column="1"
+                Classes="Primary"
+                Content="Save"
+                Command="{Binding SaveCommand}"
+                HorizontalAlignment="Stretch" />
+      </Grid>
+    </controls:DialogWrapper.Footer>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+      <TextBox Grid.Row="0"
+               Text="{Binding LoginName}"
+               shadui:ControlAssist.Label="Login" />
+      <TextBox Grid.Row="1"
+               PasswordChar="•"
+               Text="{Binding Password}"
+               shadui:ControlAssist.Label="Password" />
+      <ComboBox Grid.Row="2"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Roles}"
+                SelectedItem="{Binding Role}"
+                shadui:ControlAssist.Label="Role" />
+      <components:ValidationErrorsView Grid.Row="3"
+                                       Errors="{Binding ValidationErrors}" />
+    </Grid>
+  </controls:DialogWrapper>
+</UserControl>

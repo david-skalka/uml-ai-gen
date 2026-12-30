@@ -23,14 +23,14 @@ jobs:
           dotnet-version: 9.0.x
 
       - name: Restore
-        run: dotnet restore todoapp.sln
+        run: dotnet restore umlaigen.sln
 
       - name: Build
-        run: dotnet build todoapp.sln --configuration Release --no-restore
+        run: dotnet build umlaigen.sln --configuration Release --no-restore
 
       - name: Test
         run: >-
-          dotnet test TodoAppTest/TodoAppTest.csproj
+          dotnet test UmlAiGenTest/UmlAiGenTest.csproj
           --configuration Release
           --no-build
           --verbosity normal
@@ -42,7 +42,7 @@ jobs:
         run: dotnet tool install --global JetBrains.ReSharper.GlobalTools || dotnet tool update --global JetBrains.ReSharper.GlobalTools
 
       - name: Run InspectCode
-        run: jb inspectcode --format=Text --output=inspect_report.txt todoapp.sln
+        run: jb inspectcode --format=Text --output=inspect_report.txt umlaigen.sln
 
       - name: Validate InspectCode Report
         run: |

@@ -6,9 +6,9 @@ UML-driven CRUD generator reference app (JHipster-style): ASP.NET Core API, Aval
 
 | Project | Description |
 |---------|-------------|
-| `TodoAppApi` | REST API (SQLite, EF Core) |
-| `TodoApp` | Avalonia desktop client (Prism, NSwag) |
-| `TodoAppTest` | NUnit integration and E2E tests (API in-process + Avalonia headless UI) |
+| `UmlAiGenApi` | REST API (SQLite, EF Core) |
+| `UmlAiGen` | Avalonia desktop client (Prism, NSwag) |
+| `UmlAiGenTest` | NUnit integration and E2E tests (API in-process + Avalonia headless UI) |
 
 ## UML model
 
@@ -22,14 +22,14 @@ Entity and action definitions live in [`todo-list.puml`](todo-list.puml).
 ## Build and test
 
 ```bash
-dotnet restore todoapp.sln
-dotnet build todoapp.sln
-dotnet test TodoAppTest
+dotnet restore umlaigen.sln
+dotnet build umlaigen.sln
+dotnet test UmlAiGenTest
 ```
 
 ## Run
 
 ```bash
-dotnet run --project TodoAppApi
-dotnet run --project TodoApp
+dotnet run --project UmlAiGenApi
+dotnet run --project UmlAiGen
 ```

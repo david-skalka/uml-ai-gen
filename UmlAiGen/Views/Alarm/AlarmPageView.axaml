@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UmlAiGen.ViewModels.Alarm"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             x:Class="UmlAiGen.Views.Alarm.AlarmPageView"
+             x:DataType="vm:AlarmPageViewModel">
+
+  <shadui:Card Margin="12"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <Grid RowDefinitions="Auto, *"
+          RowSpacing="16">
+      <Grid Grid.Row="0"
+            ColumnDefinitions="Auto,Auto,Auto">
+        <Button Grid.Column="0"
+                Classes="Primary"
+                Content="New"
+                Command="{Binding NewCommand}" />
+        <Button Grid.Column="1"
+                Classes="Outline"
+                Content="Edit"
+                Command="{Binding EditCommand}" />
+        <Button Grid.Column="2"
+                Classes="Destructive"
+                Content="Delete"
+                Command="{Binding DeleteCommand}" />
+      </Grid>
+
+      <DataGrid Grid.Row="1"
+                ItemsSource="{Binding Items}"
+                SelectedItem="{Binding SelectedItem}"
+                AutoGenerateColumns="False"
+                CanUserReorderColumns="False"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                MinHeight="500">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*" />
+          <DataGridTextColumn Header="Time"
+                              Binding="{Binding Time, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}"
+                              Width="Auto" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Grid>
+  </shadui:Card>
+</UserControl>
