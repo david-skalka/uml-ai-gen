@@ -10,7 +10,7 @@ namespace UmlAiGenTest.E2e;
 [NonParallelizable]
 public class LoginE2ETests
 {
-    E2EFlow _e = null!;
+    private E2EFlow _e = null!;
 
     [SetUp]
     public void SetUp()

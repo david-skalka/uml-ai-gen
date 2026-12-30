@@ -13,7 +13,7 @@ namespace UmlAiGenTest.E2e;
 [NonParallelizable]
 public class TodoListE2ETests
 {
-    E2EFlow _e = null!;
+    private E2EFlow _e = null!;
 
     [SetUp]
     public void SetUp()
@@ -90,7 +90,7 @@ public class TodoListE2ETests
             await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
             {
                 await _e.ClearCommandLog();
-                await d.Click<Button>(b => (b.Content as string) == "Delete");
+                await d.Click<Button>(b => b.Content is "Delete");
             });
             await _e.WaitForCommand<TodoListPageViewModel>(x => x.DeleteCommand);
 
@@ -104,7 +104,7 @@ public class TodoListE2ETests
         x => x.LoadCommand,
         async page =>
         {
-            await page.Click<TabItem>(t => (t.Header as string) == "GroupByName");
+            await page.Click<TabItem>(t => t.Header is "GroupByName");
             await page.Click(vm => vm.GroupByNameCommand);
             await _e.UseDialog<DialogGroupByNameView, DialogGroupByNameViewModel>(async d =>
             {

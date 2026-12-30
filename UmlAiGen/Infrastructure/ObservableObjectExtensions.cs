@@ -10,7 +10,7 @@ public static class ObservableObjectExtensions
         this TSource source,
         Expression<Func<TSource, TProperty>> property)
         where TSource : INotifyPropertyChanged =>
-        ObserveProperty(source, property, x => x != null);
+        source.ObserveProperty(property, x => x != null);
 
     private static IObservable<TRet> ObserveProperty<TSource, TProperty, TRet>(
         this TSource source,

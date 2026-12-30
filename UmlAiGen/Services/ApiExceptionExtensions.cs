@@ -18,18 +18,13 @@ public static class ApiExceptionExtensions
             var root = doc.RootElement;
             if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
             {
-                var list = new List<string>();
-                foreach (var prop in errors.EnumerateObject())
-                {
-                    if (prop.Value.ValueKind != JsonValueKind.Array)
-                        continue;
-                    foreach (var item in prop.Value.EnumerateArray())
-                    {
-                        var text = item.GetString();
-                        if (!string.IsNullOrWhiteSpace(text))
-                            list.Add(text);
-                    }
-                }
+                var list = errors.EnumerateObject()
+                    .Where(prop => prop.Value.ValueKind == JsonValueKind.Array)
+                    .SelectMany(prop => prop.Value.EnumerateArray())
+                    .Select(item => item.GetString())
+                    .Where(text => !string.IsNullOrWhiteSpace(text))
+                    .Cast<string>()
+                    .ToList();
 
                 if (list.Count > 0)
                     return list;

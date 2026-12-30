@@ -26,7 +26,7 @@ public sealed class E2EApp() : App(new AppOptions { ApiUrl = "http://localhost" 
     private static void ConfigureTestContainer(IContainer container, CustomWebApplicationFactory<Program> api)
     {
         var commandLog = new E2ECommandLog();
-        ILoggerFactory loggerFactory = LoggerFactory.Create(b =>
+        var loggerFactory = LoggerFactory.Create(b =>
         {
             b.AddProvider(commandLog);
             b.SetMinimumLevel(LogLevel.Information);

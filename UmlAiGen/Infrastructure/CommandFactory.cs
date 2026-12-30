@@ -68,7 +68,8 @@ public class CommandFactory(
     {
         return () =>
         {
-            logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName}", viewModelName, commandName);
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName}", viewModelName, commandName);
             var stopwatch = Stopwatch.StartNew();
             if (showLoading)
                 loadingService.Show();
@@ -76,8 +77,9 @@ public class CommandFactory(
             {
                 execute();
                 stopwatch.Stop();
-                logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
-                    commandName, stopwatch.ElapsedMilliseconds);
+                if (logger.IsEnabled(LogLevel.Information))
+                    logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
+                        commandName, stopwatch.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {
@@ -97,8 +99,9 @@ public class CommandFactory(
     {
         return parameter =>
         {
-            logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName} | Param={Param}", viewModelName,
-                commandName, FormatParameter(parameter));
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName} | Param={Param}", viewModelName,
+                    commandName, FormatParameter(parameter));
             var stopwatch = Stopwatch.StartNew();
             if (showLoading)
                 loadingService.Show();
@@ -106,8 +109,9 @@ public class CommandFactory(
             {
                 execute(parameter);
                 stopwatch.Stop();
-                logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
-                    commandName, stopwatch.ElapsedMilliseconds);
+                if (logger.IsEnabled(LogLevel.Information))
+                    logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
+                        commandName, stopwatch.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {
@@ -126,7 +130,8 @@ public class CommandFactory(
     {
         return async () =>
         {
-            logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName}", viewModelName, commandName);
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("[COMMAND ENTER] {ViewModelName}.{CommandName}", viewModelName, commandName);
             var stopwatch = Stopwatch.StartNew();
             try
             {
@@ -135,8 +140,9 @@ public class CommandFactory(
                 else
                     await execute();
                 stopwatch.Stop();
-                logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
-                    commandName, stopwatch.ElapsedMilliseconds);
+                if (logger.IsEnabled(LogLevel.Information))
+                    logger.LogInformation("[COMMAND EXIT] {ViewModelName}.{CommandName} | {Elapsed}ms", viewModelName,
+                        commandName, stopwatch.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {

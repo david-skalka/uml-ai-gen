@@ -85,7 +85,7 @@ public class App : PrismApplication
                 new ApiLogSink(_appOptions.ApiUrl, () => identity.Token, 250),
                 restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Debug)
             .CreateLogger();
-        ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
+        var loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
         containerRegistry.RegisterInstance(loggerFactory);
         containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
         AsyncImageBehavior.Logger = loggerFactory.CreateLogger(typeof(AsyncImageBehavior).FullName!);

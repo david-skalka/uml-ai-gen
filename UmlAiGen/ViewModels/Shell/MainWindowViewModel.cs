@@ -67,5 +67,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Navigate(nameof(LoginPageView));
     }
 
-    public void Dispose() => _authSubscription.Dispose();
+    public void Dispose()
+    {
+        _authSubscription.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }

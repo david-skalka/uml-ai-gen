@@ -61,7 +61,11 @@ internal static class AvaloniaUiExtensions
             if (property is null || !target.IsBoundTo(property, boundMember))
                 continue;
 
-            return (target.GetValue(property) as IEnumerable ?? Array.Empty<object>()).OfType<T>().ToList();
+            return target.GetValue(property) switch
+            {
+                IEnumerable items => [.. items.OfType<T>()],
+                _ => []
+            };
         }
 
         throw new InvalidOperationException($"No ItemsSource bound to '{boundMember}'.");
@@ -79,14 +83,9 @@ internal static class AvaloniaUiExtensions
         new[] { root }.Concat(root.GetVisualDescendants());
 
     private static T? FindDescendant<T>(Visual root, Func<T, bool>? predicate)
-        where T : Visual
-    {
-        foreach (var visual in root.GetVisualDescendants().OfType<T>())
-            if (predicate is null || predicate(visual))
-                return visual;
-
-        return null;
-    }
+        where T : Visual =>
+        root.GetVisualDescendants().OfType<T>()
+            .FirstOrDefault(visual => predicate is null || predicate(visual));
 
     private static Visual ResolveRoot()
     {

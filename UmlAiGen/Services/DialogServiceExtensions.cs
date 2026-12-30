@@ -4,26 +4,27 @@ namespace UmlAiGen.Services;
 
 public static class DialogServiceExtensions
 {
-    public static Task<IDialogResult> ShowNotificationAsync(
-        this AppOverlayDialogService dialogService,
-        string title,
-        string message,
-        List<DialogButton> buttons)
+    extension(AppOverlayDialogService dialogService)
     {
-        var parameters = new DialogParameters { { "title", title }, { "message", message }, { "buttons", buttons } };
-        return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
-    }
-
-    public static Task<IDialogResult> ShowValidationErrorsAsync(
-        this AppOverlayDialogService dialogService,
-        IReadOnlyList<string> errors)
-    {
-        var parameters = new DialogParameters
+        public Task<IDialogResult> ShowNotificationAsync(
+            string title,
+            string message,
+            List<DialogButton> buttons)
         {
-            { "title", "Validation Error" },
-            { "errors", errors.ToList() },
-            { "buttons", new List<DialogButton> { new("Ok", ButtonResult.OK) } }
-        };
-        return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
+            var parameters = new DialogParameters { { "title", title }, { "message", message }, { "buttons", buttons } };
+            return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
+        }
+
+        public Task<IDialogResult> ShowValidationErrorsAsync(
+            IReadOnlyList<string> errors)
+        {
+            var parameters = new DialogParameters
+            {
+                { "title", "Validation Error" },
+                { "errors", errors.ToList() },
+                { "buttons", new List<DialogButton> { new("Ok", ButtonResult.OK) } }
+            };
+            return dialogService.ShowAsync<DialogNotificationViewModel>(parameters);
+        }
     }
 }

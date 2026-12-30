@@ -13,7 +13,7 @@ namespace UmlAiGenTest.E2e;
 [NonParallelizable]
 public class AlarmE2ETests
 {
-    E2EFlow _e = null!;
+    private E2EFlow _e = null!;
 
     [SetUp]
     public void SetUp()
@@ -88,7 +88,7 @@ public class AlarmE2ETests
             await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
             {
                 await _e.ClearCommandLog();
-                await d.Click<Button>(b => (b.Content as string) == "Delete");
+                await d.Click<Button>(b => b.Content is "Delete");
             });
             await _e.WaitForCommand<AlarmPageViewModel>(x => x.DeleteCommand);
 

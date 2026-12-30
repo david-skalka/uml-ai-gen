@@ -12,12 +12,17 @@ public class ClientLogsController(ILogger<ClientLogsController> logger) : Contro
     [HttpPost("my")]
     public IActionResult Post([FromBody] ClientLogEntry entry)
     {
-        logger.Log(
-            MapLevel(entry.Level),
-            "ClientLog [{Name}] {Message}{ErrorObject}",
-            entry.Name,
-            entry.Message,
-            string.IsNullOrEmpty(entry.ErrorObject) ? "" : $" | {entry.ErrorObject}");
+        var level = MapLevel(entry.Level);
+        if (logger.IsEnabled(level))
+        {
+            logger.Log(
+                level,
+                "ClientLog [{Name}] {Message}{ErrorObject}",
+                entry.Name,
+                entry.Message,
+                string.IsNullOrEmpty(entry.ErrorObject) ? "" : $" | {entry.ErrorObject}");
+        }
+
         return Ok();
     }
 

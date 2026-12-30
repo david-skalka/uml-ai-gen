@@ -74,7 +74,7 @@ public sealed class E2EFlow : IAsyncDisposable
         where TVm : class =>
         RunCore(waitFor, body);
 
-    private Task RunCore<TPage, TVm>(
+    private Task<bool> RunCore<TPage, TVm>(
         Expression<Func<TVm, object>>? waitFor,
         Func<Host<TPage, TVm>, Task> body)
         where TPage : Control
@@ -91,6 +91,8 @@ public sealed class E2EFlow : IAsyncDisposable
         }, _cts.Token);
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Global")]
     public async Task UseDialog<TDialog, TVm>(Func<Host<TDialog, TVm>, Task> body)
         where TDialog : Control
         where TVm : class
@@ -130,6 +132,8 @@ public sealed class E2EFlow : IAsyncDisposable
             _ => throw new ArgumentException($"Unsupported expression: {body}")
         };
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Global")]
     public Task Find<T>(Func<T, bool>? match = null) where T : Visual =>
         AvaloniaUiExtensions.WaitForComponentAsync(match);
 

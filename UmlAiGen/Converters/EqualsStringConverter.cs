@@ -9,12 +9,9 @@ public sealed class EqualsStringConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var actual = value as string;
-        var expected = parameter as string;
-        if (expected is null)
-            return false;
-
-        return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
+        return parameter is string expected &&
+               value is string actual &&
+               string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

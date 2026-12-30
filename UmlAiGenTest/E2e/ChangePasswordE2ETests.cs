@@ -11,7 +11,7 @@ namespace UmlAiGenTest.E2e;
 [NonParallelizable]
 public class ChangePasswordE2ETests
 {
-    E2EFlow _e = null!;
+    private E2EFlow _e = null!;
 
     [SetUp]
     public void SetUp()
@@ -37,7 +37,7 @@ public class ChangePasswordE2ETests
             await page.Click(vm => vm.ChangePasswordCommand);
             await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
             {
-                await d.Click<Button>(b => (b.Content as string) == "Ok");
+                await d.Click<Button>(b => b.Content is "Ok");
             });
             await _e.WaitForCommand<ChangePasswordPageViewModel>(x => x.ChangePasswordCommand);
         });
