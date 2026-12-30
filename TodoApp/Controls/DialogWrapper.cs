@@ -20,10 +20,10 @@ public class DialogWrapper : ContentControl
     public static readonly StyledProperty<bool> EnableContentScrollProperty =
         AvaloniaProperty.Register<DialogWrapper, bool>(nameof(EnableContentScroll), true);
 
-    public static readonly StyledProperty<double> MaxHostWidthFractionProperty =
+    private static readonly StyledProperty<double> MaxHostWidthFractionProperty =
         AvaloniaProperty.Register<DialogWrapper, double>(nameof(MaxHostWidthFraction), 0.92);
 
-    public static readonly StyledProperty<double> MaxHostHeightFractionProperty =
+    private static readonly StyledProperty<double> MaxHostHeightFractionProperty =
         AvaloniaProperty.Register<DialogWrapper, double>(nameof(MaxHostHeightFraction), 0.85);
 
     public static readonly StyledProperty<double> PreferredMaxWidthProperty =

@@ -4,7 +4,7 @@ using TodoApp.ViewModels.Dialogs;
 namespace TodoApp.Services;
 
 /// <summary>
-///     Shows <see cref="DialogLoadingView" /> through <see cref="AppOverlayDialogService" />.
+///     Shows <see cref="DialogLoadingViewModel" /> through <see cref="AppOverlayDialogService" />.
 ///     <see cref="Show" /> is non-blocking; <see cref="Hide" /> closes via <see cref="CloseLoadingMessage" />.
 ///     Ref-counted so nested command wraps stay open until the outer one finishes.
 /// </summary>

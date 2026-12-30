@@ -17,7 +17,5 @@ public abstract class DialogViewModelBase : ObservableObject, IDialogAware, IClo
 
     public abstract void OnDialogOpened(IDialogParameters parameters);
 
-    protected void Close() => CloseDialog(new DialogResult(ButtonResult.Cancel));
-
     protected void CloseDialog(IDialogResult result) => CloseRequested?.Invoke(this, result);
 }
