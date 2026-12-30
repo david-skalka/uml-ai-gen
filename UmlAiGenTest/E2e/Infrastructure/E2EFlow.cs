@@ -58,7 +58,7 @@ public sealed class E2EFlow : IAsyncDisposable
             throw new InvalidOperationException("Session already started.");
 
         E2EApp.ApiFactory = _factory;
-        _session = HeadlessUnitTestSession.StartNew(typeof(E2EAppBuilder));
+        _session = E2ESetUpFixture.Session;
         return this;
     }
 
@@ -140,15 +140,6 @@ public sealed class E2EFlow : IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         _cts.Cancel();
-        try
-        {
-            _session?.Dispose();
-        }
-        catch (Exception ex)
-        {
-            Trace.WriteLine(ex);
-        }
-
         _session = null;
         _commandLog = null;
 
