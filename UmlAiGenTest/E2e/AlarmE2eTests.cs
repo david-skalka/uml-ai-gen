@@ -3,7 +3,6 @@ using Avalonia.Headless.NUnit;
 using FluentAssertions;
 using UmlAiGen.Sdk.Automation;
 using UmlAiGen.Sdk.Extensions;
-using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Alarm;
 using UmlAiGen.ViewModels.Dialogs;
 using UmlAiGen.Views.Alarm;
@@ -39,7 +38,7 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Show()
     {
-        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length);
     }
 
@@ -59,7 +58,7 @@ public class AlarmE2ETests
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
-        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length + 1);
     }
 
@@ -81,7 +80,7 @@ public class AlarmE2ETests
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
-        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().ContainSingle(x => x.Id == original.Id && x.Title == "Updated");
     }
 
@@ -101,7 +100,7 @@ public class AlarmE2ETests
         });
         await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length - 1);
         items.Should().NotContain(x => x.Id == original.Id);
     }

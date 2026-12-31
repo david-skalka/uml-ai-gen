@@ -4,7 +4,6 @@ using Avalonia.Headless.NUnit;
 using FluentAssertions;
 using UmlAiGen.Sdk.Automation;
 using UmlAiGen.Sdk.Extensions;
-using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Dialogs;
 using UmlAiGen.ViewModels.TodoList;
 using UmlAiGen.Views.Dialogs;
@@ -40,7 +39,7 @@ public class TodoListE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Show()
     {
-        var items = await _e.Page.Items<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
     }
 
@@ -60,7 +59,7 @@ public class TodoListE2ETests
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
-        var items = await _e.Page.Items<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
         items.Should().Contain(x => x.Name == "Shopping");
     }
@@ -83,7 +82,7 @@ public class TodoListE2ETests
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
-        var items = await _e.Page.Items<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().ContainSingle(x =>
             x.Id == original.Id && x.Name == "Updated" && x.Description == "After");
     }
@@ -104,7 +103,7 @@ public class TodoListE2ETests
         });
         await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var items = await _e.Page.Items<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length - 1);
         items.Should().NotContain(x => x.Id == original.Id);
     }
@@ -124,7 +123,7 @@ public class TodoListE2ETests
         });
         await _e.WaitForCommand(x => x.GroupByNameCommand);
 
-        var items = await _e.Page.Items<GroupByNameOutputDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.GroupByNameResults));
+        var items = await _e.Page.Items(x => x.GroupByNameResults);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
     }
 

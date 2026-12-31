@@ -21,6 +21,16 @@ public static class ComponentAutomationExtensions
         public Task Fill(Expression<Func<TVm, object?>> property, string text) =>
             page.Fill(new BindingPathSelector<TVm>(TextBox.TextProperty, property), text);
 
+        public Task<IReadOnlyList<TItem>> Items<TItem>(
+            Expression<Func<TVm, IEnumerable<TItem>>> items)
+        {
+            var bound = Expression.Lambda<Func<TVm, object?>>(
+                Expression.Convert(items.Body, typeof(object)),
+                items.Parameters);
+            return page.Items<TItem>(
+                new BindingPathSelector<TVm>(DataGrid.ItemsSourceProperty, bound));
+        }
+
         public Task SelectRow<TItem>(
             Expression<Func<TVm, IEnumerable<TItem>>> items,
             Func<TItem, bool> match)

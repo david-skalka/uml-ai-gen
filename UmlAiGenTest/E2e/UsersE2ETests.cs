@@ -40,7 +40,7 @@ public class UsersE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task List_users()
     {
-        var users = await _e.Page.Items<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var users = await _e.Page.Items(x => x.Items);
         users.Should().HaveCount(new DefaultSeeder().Users.Length);
     }
 
@@ -60,7 +60,7 @@ public class UsersE2ETests
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
-        var users = await _e.Page.Items<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var users = await _e.Page.Items(x => x.Items);
         users.Should().Contain(u => u.Login == "alice");
     }
 
@@ -81,7 +81,7 @@ public class UsersE2ETests
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
-        var users = await _e.Page.Items<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var users = await _e.Page.Items(x => x.Items);
         users.Should().Contain(u => u.Login == "davey");
         users.Should().NotContain(u => u.Login == "dave");
     }
@@ -101,7 +101,7 @@ public class UsersE2ETests
         });
         await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var users = await _e.Page.Items<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var users = await _e.Page.Items(x => x.Items);
         users.Should().NotContain(u => u.Login == "erin");
     }
 
