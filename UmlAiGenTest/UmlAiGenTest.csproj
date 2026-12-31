@@ -24,6 +24,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\UmlAiGen\UmlAiGen.csproj" />
+        <ProjectReference Include="..\UmlAiGen.Sdk\UmlAiGen.Sdk.csproj" />
         <ProjectReference Include="..\UmlAiGenApi\UmlAiGenApi.csproj" />
     </ItemGroup>
 

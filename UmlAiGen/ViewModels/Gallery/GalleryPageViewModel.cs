@@ -17,11 +17,11 @@ public partial class GalleryPageViewModel : ObservableObject, INavigationAware
 
     public GalleryPageViewModel(
         IUmlAiGenApi api,
-        Func<string, CancellationToken, Task<byte[]>> fetch,
+        HttpClient httpClient,
         CommandFactory commandFactory)
     {
         _api = api;
-        Fetch = fetch;
+        Fetch = httpClient.GetByteArrayAsync;
         LoadCommand = commandFactory.CreateFromTask(LoadAsync, nameof(GalleryPageViewModel), nameof(LoadCommand));
     }
 

@@ -33,11 +33,13 @@ namespace UmlAiGen;
 
 public class App : PrismApplication
 {
-    private readonly AppOptions _appOptions;
+    private readonly HttpClient _httpClient;
+    private readonly IdentityService _identity;
 
-    public App(AppOptions appOptions, IApplicationLifetime? applicationLifetime)
+    public App(HttpClient httpClient, IdentityService identity, IApplicationLifetime? applicationLifetime)
     {
-        _appOptions = appOptions;
+        _httpClient = httpClient;
+        _identity = identity;
         ApplicationLifetime = applicationLifetime;
     }
 
@@ -59,13 +61,8 @@ public class App : PrismApplication
 
     protected override void RegisterTypes(IContainerRegistry containerRegistry)
     {
-        containerRegistry.RegisterInstance(_appOptions);
-        ApiConfig.BaseAddress = new Uri(_appOptions.ApiUrl.TrimEnd('/') + "/");
-
         containerRegistry.RegisterInstance(new MessageBus());
-
-        var identity = new IdentityService();
-        containerRegistry.RegisterInstance(identity);
+        containerRegistry.RegisterInstance(_identity);
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()
@@ -82,7 +79,7 @@ public class App : PrismApplication
                 shared: true,
                 flushToDiskInterval: TimeSpan.FromSeconds(1))
             .WriteTo.Sink(
-                new ApiLogSink(_appOptions.ApiUrl, () => identity.Token, 250),
+                new ApiLogSink(_httpClient.BaseAddress!.ToString(), () => _identity.Token, 250),
                 restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Debug)
             .CreateLogger();
         var loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
@@ -90,17 +87,11 @@ public class App : PrismApplication
         containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
         AsyncImageBehavior.Logger = loggerFactory.CreateLogger(typeof(AsyncImageBehavior).FullName!);
 
-        var http = ApiConfig.CreateHttpClient(new BearerTokenHandler(identity)
-        {
-            InnerHandler = new HttpClientHandler()
-        });
-        containerRegistry.RegisterInstance(http);
-        containerRegistry.RegisterInstance<Func<string, CancellationToken, Task<byte[]>>>(
-            http.GetByteArrayAsync);
+        containerRegistry.RegisterInstance(_httpClient);
 
         var refit = RefitSettings.CamelCase().UseJsonContext(UmlAiGenJsonContext.Default);
         containerRegistry.RegisterSingleton<IUmlAiGenApi>(_ =>
-            RestService.ForGenerated<IUmlAiGenApi>(http, refit));
+            RestService.ForGenerated<IUmlAiGenApi>(_httpClient, refit));
 
         var dialogManager = new DialogManager()
             .Register<DialogNotificationView, DialogNotificationViewModel>()
@@ -153,7 +144,7 @@ public class App : PrismApplication
         containerRegistry.RegisterSingleton<GalleryPageViewModel>(c =>
             new GalleryPageViewModel(
                 c.Resolve<IUmlAiGenApi>(),
-                c.Resolve<Func<string, CancellationToken, Task<byte[]>>>(),
+                c.Resolve<HttpClient>(),
                 c.Resolve<CommandFactory>()));
 
         containerRegistry.RegisterSingleton<TodoListPageViewModel>(c =>
