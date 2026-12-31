@@ -13,21 +13,14 @@ using static UmlAiGen.Sdk.Extensions.ObservableExtensions;
 
 namespace UmlAiGenTest.E2e.Infrastructure;
 
-public sealed record PageTestSession<TView, TVm>(
-    ApplicationAutomation Application,
-    ComponentAutomation<TView, TVm> Page)
-    where TView : Control
-    where TVm : class;
-
 public static class PageTestHarness
 {
-    public static async Task<PageTestSession<TView, TVm>> OpenAsync<TView, TVm>(
-        Func<ApplicationAutomation, Task> waitForReady)
+    public static async Task<ApplicationAutomation<TView, TVm>> OpenAsync<TView, TVm>(
+        Func<ApplicationAutomation<TView, TVm>, Task> waitForReady)
         where TView : Control
         where TVm : class
     {
         var app = (E2EApp)Application.Current!;
-        var application = new ApplicationAutomation(app.Container.Resolve<AutomationLoggerProvider>());
         var identity = app.Container.Resolve<IdentityService>();
 
         identity.Clear();
@@ -47,10 +40,11 @@ public static class PageTestHarness
             () => new TimeoutException($"Timed out waiting for {typeof(TView).Name}."));
         var control = root.GetVisualDescendants().OfType<TView>().Single();
         await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
-        await waitForReady(application);
-        return new PageTestSession<TView, TVm>(
-            application,
+        var application = new ApplicationAutomation<TView, TVm>(
+            app.Container.Resolve<AutomationLoggerProvider>(),
             new ComponentAutomation<TView, TVm>(control));
+        await waitForReady(application);
+        return application;
     }
 
     public static void TeardownMocks()

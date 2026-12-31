@@ -11,16 +11,13 @@ namespace UmlAiGenTest.E2e;
 public class LoginE2ETests
 {
 
-    private ApplicationAutomation _e = null!;
-    private ComponentAutomation<LoginPageView, LoginPageViewModel> _page = null!;
+    private ApplicationAutomation<LoginPageView, LoginPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
-        var session = await PageTestHarness.OpenAsync<LoginPageView, LoginPageViewModel>(_ => Task.CompletedTask);
-        _e = session.Application;
-        _page = session.Page;
+        _e = await PageTestHarness.OpenAsync<LoginPageView, LoginPageViewModel>(_ => Task.CompletedTask);
     }
 
     [TearDown]
@@ -33,11 +30,11 @@ public class LoginE2ETests
     [Property("Seeder", "UmlAiGenTest.Integration.Seeders.DefaultSeeder")]
     public async Task Login_navigates_home()
     {
-        await _page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.LoginName), "admin");
-        await _page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.Password), "admin");
+        await _e.Page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.LoginName), "admin");
+        await _e.Page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.Password), "admin");
         await _e.ClearCommandLog();
-        await _page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _page.Vm.LoginCommand)));
-        await _e.WaitForCommand<LoginPageViewModel>(x => x.LoginCommand);
+        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.LoginCommand)));
+        await _e.WaitForCommand(x => x.LoginCommand);
     }
 
 }

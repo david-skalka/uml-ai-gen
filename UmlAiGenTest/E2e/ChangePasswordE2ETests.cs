@@ -13,16 +13,13 @@ namespace UmlAiGenTest.E2e;
 public class ChangePasswordE2ETests
 {
     
-    private ApplicationAutomation _e = null!;
-    private ComponentAutomation<ChangePasswordPageView, ChangePasswordPageViewModel> _page = null!;
+    private ApplicationAutomation<ChangePasswordPageView, ChangePasswordPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
-        var session = await PageTestHarness.OpenAsync<ChangePasswordPageView, ChangePasswordPageViewModel>(_ => Task.CompletedTask);
-        _e = session.Application;
-        _page = session.Page;
+        _e = await PageTestHarness.OpenAsync<ChangePasswordPageView, ChangePasswordPageViewModel>(_ => Task.CompletedTask);
     }
 
     [TearDown]
@@ -37,16 +34,16 @@ public class ChangePasswordE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Change_password_shows_success()
     {
-        await _page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.OldPassword), "admin");
-        await _page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.NewPassword), "newpass12");
-        await _page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.ConfirmNewPassword), "newpass12");
+        await _e.Page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.OldPassword), "admin");
+        await _e.Page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.NewPassword), "newpass12");
+        await _e.Page.Fill(new BindingPathSelector<ChangePasswordPageViewModel>(TextBox.TextProperty, vm => vm.ConfirmNewPassword), "newpass12");
         await _e.ClearCommandLog();
-        await _page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _page.Vm.ChangePasswordCommand)));
-        await _page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.ChangePasswordCommand)));
+        await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Ok"));
         });
-        await _e.WaitForCommand<ChangePasswordPageViewModel>(x => x.ChangePasswordCommand);
+        await _e.WaitForCommand(x => x.ChangePasswordCommand);
     }
 
 }

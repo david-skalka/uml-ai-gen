@@ -16,17 +16,14 @@ namespace UmlAiGenTest.E2e;
 public class AlarmE2ETests
 {
     
-    private ApplicationAutomation _e = null!;
-    private ComponentAutomation<AlarmPageView, AlarmPageViewModel> _page = null!;
+    private ApplicationAutomation<AlarmPageView, AlarmPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
-        var session = await PageTestHarness.OpenAsync<AlarmPageView, AlarmPageViewModel>(
-            e => e.WaitForCommand<AlarmPageViewModel>(x => x.LoadCommand));
-        _e = session.Application;
-        _page = session.Page;
+        _e = await PageTestHarness.OpenAsync<AlarmPageView, AlarmPageViewModel>(
+            e => e.WaitForCommand(x => x.LoadCommand));
     }
 
     [TearDown]
@@ -41,7 +38,7 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Show()
     {
-        var items = await _page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
         items.Should().HaveCount(DefaultSeeder.Alarms.Length);
     }
 
@@ -51,17 +48,17 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create()
     {
-        await _page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _page.Vm.NewCommand)));
-        await _page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.NewCommand)));
+        await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
             await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.AlarmTitle), "Morning run");
             await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.Time), "2026-05-24 07:30");
             await _e.ClearCommandLog();
             await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
         });
-        await _e.WaitForCommand<AlarmPageViewModel>(x => x.NewCommand);
+        await _e.WaitForCommand(x => x.NewCommand);
 
-        var items = await _page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
         items.Should().HaveCount(DefaultSeeder.Alarms.Length + 1);
     }
 
@@ -72,18 +69,18 @@ public class AlarmE2ETests
     public async Task Edit()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _page.Vm.EditCommand)));
-        await _page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+        await _e.Page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
+        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.EditCommand)));
+        await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
             await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.AlarmTitle), "Updated");
             await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.Time), "2026-05-23 09:00");
             await _e.ClearCommandLog();
             await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
         });
-        await _e.WaitForCommand<AlarmPageViewModel>(x => x.EditCommand);
+        await _e.WaitForCommand(x => x.EditCommand);
 
-        var items = await _page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
         items.Should().ContainSingle(x => x.Id == original.Id && x.Title == "Updated");
     }
 
@@ -94,16 +91,16 @@ public class AlarmE2ETests
     public async Task Delete()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _page.Vm.DeleteCommand)));
-        await _page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+        await _e.Page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
+        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.DeleteCommand)));
+        await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await _e.ClearCommandLog();
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Delete"));
         });
-        await _e.WaitForCommand<AlarmPageViewModel>(x => x.DeleteCommand);
+        await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var items = await _page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
+        var items = await _e.Page.Items<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items));
         items.Should().HaveCount(DefaultSeeder.Alarms.Length - 1);
         items.Should().NotContain(x => x.Id == original.Id);
     }
