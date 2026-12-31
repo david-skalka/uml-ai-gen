@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using FluentAssertions;
 using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Extensions;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Alarm;
 using UmlAiGen.ViewModels.Dialogs;
@@ -48,13 +49,13 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create()
     {
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.NewCommand)));
+        await _e.Page.ClickCommand(x => x.NewCommand);
         await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.AlarmTitle), "Morning run");
-            await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.Time), "2026-05-24 07:30");
+            await d.Fill(x => x.AlarmTitle, "Morning run");
+            await d.Fill(x => x.Time, "2026-05-24 07:30");
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
@@ -69,14 +70,14 @@ public class AlarmE2ETests
     public async Task Edit()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _e.Page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.EditCommand)));
+        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.Page.ClickCommand(x => x.EditCommand);
         await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.AlarmTitle), "Updated");
-            await d.Fill(new BindingPathSelector<DialogAlarmEditViewModel>(TextBox.TextProperty, vm => vm.Time), "2026-05-23 09:00");
+            await d.Fill(x => x.AlarmTitle, "Updated");
+            await d.Fill(x => x.Time, "2026-05-23 09:00");
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
@@ -91,8 +92,8 @@ public class AlarmE2ETests
     public async Task Delete()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _e.Page.SelectRow<AlarmDto>(new BindingPathSelector<AlarmPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.DeleteCommand)));
+        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.Page.ClickCommand(x => x.DeleteCommand);
         await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await _e.ClearCommandLog();

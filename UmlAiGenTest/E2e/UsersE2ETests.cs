@@ -3,6 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using FluentAssertions;
 using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Extensions;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Dialogs;
 using UmlAiGen.ViewModels.Users;
@@ -49,13 +50,13 @@ public class UsersE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create_user()
     {
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.NewCommand)));
+        await _e.Page.ClickCommand(x => x.NewCommand);
         await _e.Page.UseDialog<DialogUserEditView, DialogUserEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogUserEditViewModel>(TextBox.TextProperty, vm => vm.LoginName), "alice");
-            await d.Fill(new BindingPathSelector<DialogUserEditViewModel>(TextBox.TextProperty, vm => vm.Password), "secret");
+            await d.Fill(x => x.LoginName, "alice");
+            await d.Fill(x => x.Password, "secret");
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
@@ -69,14 +70,14 @@ public class UsersE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Update_user()
     {
-        await _e.Page.SelectRow<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), u => u.Login == "dave");
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.EditCommand)));
+        await _e.Page.SelectRow(x => x.Items, u => u.Login == "dave");
+        await _e.Page.ClickCommand(x => x.EditCommand);
         await _e.Page.UseDialog<DialogUserEditView, DialogUserEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogUserEditViewModel>(TextBox.TextProperty, vm => vm.LoginName), "davey");
+            await d.Fill(x => x.LoginName, "davey");
             await d.Select(new BindingPathSelector<DialogUserEditViewModel>(SelectingItemsControl.SelectedItemProperty, vm => vm.Role), AppRoles.Admin);
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
@@ -91,8 +92,8 @@ public class UsersE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Delete_user()
     {
-        await _e.Page.SelectRow<UserDto>(new BindingPathSelector<UsersPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), u => u.Login == "erin");
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.DeleteCommand)));
+        await _e.Page.SelectRow(x => x.Items, u => u.Login == "erin");
+        await _e.Page.ClickCommand(x => x.DeleteCommand);
         await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await _e.ClearCommandLog();

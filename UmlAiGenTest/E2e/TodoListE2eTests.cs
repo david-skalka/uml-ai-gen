@@ -3,6 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using FluentAssertions;
 using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Extensions;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Dialogs;
 using UmlAiGen.ViewModels.TodoList;
@@ -49,13 +50,13 @@ public class TodoListE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create()
     {
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.NewCommand)));
+        await _e.Page.ClickCommand(x => x.NewCommand);
         await _e.Page.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogTodoListEditViewModel>(TextBox.TextProperty, vm => vm.Name), "Shopping");
-            await d.Fill(new BindingPathSelector<DialogTodoListEditViewModel>(TextBox.TextProperty, vm => vm.Description), "Groceries");
+            await d.Fill(x => x.Name, "Shopping");
+            await d.Fill(x => x.Description, "Groceries");
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.NewCommand);
 
@@ -71,14 +72,14 @@ public class TodoListE2ETests
     public async Task Edit()
     {
         var original = DefaultSeeder.TodoLists[0];
-        await _e.Page.SelectRow<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.EditCommand)));
+        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.Page.ClickCommand(x => x.EditCommand);
         await _e.Page.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
         {
-            await d.Fill(new BindingPathSelector<DialogTodoListEditViewModel>(TextBox.TextProperty, vm => vm.Name), "Updated");
-            await d.Fill(new BindingPathSelector<DialogTodoListEditViewModel>(TextBox.TextProperty, vm => vm.Description), "After");
+            await d.Fill(x => x.Name, "Updated");
+            await d.Fill(x => x.Description, "After");
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.SaveCommand)));
+            await d.ClickCommand(x => x.SaveCommand);
         });
         await _e.WaitForCommand(x => x.EditCommand);
 
@@ -94,8 +95,8 @@ public class TodoListE2ETests
     public async Task Delete()
     {
         var original = DefaultSeeder.TodoLists[0];
-        await _e.Page.SelectRow<TodoListDto>(new BindingPathSelector<TodoListPageViewModel>(DataGrid.ItemsSourceProperty, vm => vm.Items), x => x.Id == original.Id);
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.DeleteCommand)));
+        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.Page.ClickCommand(x => x.DeleteCommand);
         await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await _e.ClearCommandLog();
@@ -115,11 +116,11 @@ public class TodoListE2ETests
     public async Task GroupByName()
     {
         await _e.Page.Click(new PropertySelector(HeaderedContentControl.HeaderProperty, h => h is "GroupByName"));
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.GroupByNameCommand)));
+        await _e.Page.ClickCommand(x => x.GroupByNameCommand);
         await _e.Page.UseDialog<DialogGroupByNameView, DialogGroupByNameViewModel>(async d =>
         {
             await _e.ClearCommandLog();
-            await d.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, d.Vm.RunCommand)));
+            await d.ClickCommand(x => x.RunCommand);
         });
         await _e.WaitForCommand(x => x.GroupByNameCommand);
 

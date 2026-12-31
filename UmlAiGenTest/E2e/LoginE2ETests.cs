@@ -1,6 +1,6 @@
-using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Extensions;
 using UmlAiGen.ViewModels.Login;
 using UmlAiGen.Views.Login;
 using UmlAiGenTest.E2e.Infrastructure;
@@ -30,10 +30,10 @@ public class LoginE2ETests
     [Property("Seeder", "UmlAiGenTest.Integration.Seeders.DefaultSeeder")]
     public async Task Login_navigates_home()
     {
-        await _e.Page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.LoginName), "admin");
-        await _e.Page.Fill(new BindingPathSelector<LoginPageViewModel>(TextBox.TextProperty, vm => vm.Password), "admin");
+        await _e.Page.Fill(x => x.LoginName, "admin");
+        await _e.Page.Fill(x => x.Password, "admin");
         await _e.ClearCommandLog();
-        await _e.Page.Click(new PropertySelector(Button.CommandProperty, c => ReferenceEquals(c, _e.Page.Vm.LoginCommand)));
+        await _e.Page.ClickCommand(x => x.LoginCommand);
         await _e.WaitForCommand(x => x.LoginCommand);
     }
 
