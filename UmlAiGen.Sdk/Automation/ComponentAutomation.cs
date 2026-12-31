@@ -70,9 +70,8 @@ public sealed class ComponentAutomation<TPage, TVm>(TPage control)
                        ?? throw new InvalidOperationException($"{control.GetType().Name} has no TopLevel.");
         await WaitUntilAsync(
             async _ => await Dispatcher.UIThread.InvokeAsync(() => topLevel.GetVisualDescendants().OfType<TDialog>().Any()),
-            TimeSpan.FromMilliseconds(50),
-            TimeSpan.FromSeconds(10),
-            () => new TimeoutException($"Timed out waiting for {typeof(TDialog).Name}."));
+            2000,
+            msg: $"Timed out waiting for {typeof(TDialog).Name}.");
         var dialog = topLevel.GetVisualDescendants().OfType<TDialog>().Single();
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
         await body(new ComponentAutomation<TDialog, TDialogVm>(dialog));

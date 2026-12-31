@@ -21,4 +21,17 @@ public static class ObservableExtensions
             .Timeout(timeout)
             .Catch<bool, TimeoutException>(_ => Observable.Throw<bool>(timeoutError()))
             .ToTask(ct);
+
+    public static Task WaitUntilAsync(
+        Func<CancellationToken, Task<bool>> probe,
+        int timeoutMs,
+        int delayMs = 50,
+        string msg = "Timed out waiting.",
+        CancellationToken ct = default) =>
+        WaitUntilAsync(
+            probe,
+            TimeSpan.FromMilliseconds(delayMs),
+            TimeSpan.FromMilliseconds(timeoutMs),
+            () => new TimeoutException(msg),
+            ct);
 }

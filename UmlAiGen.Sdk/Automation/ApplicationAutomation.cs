@@ -24,15 +24,14 @@ public sealed class ApplicationAutomation<TPage, TVm>(
 
     public async Task WaitForCommand(
         Expression<Func<TVm, object>> command,
-        int timeoutMs = 10000)
+        int timeoutMs = 2000)
     {
         var key = $"{typeof(TVm).Name}.{((MemberExpression)command.Body).Member.Name}";
         await WaitUntilAsync(
             _ => Task.FromResult(loggerProvider.Messages.Any(m =>
                 m.Contains("[COMMAND EXIT]", StringComparison.Ordinal)
                 && m.Contains(key, StringComparison.Ordinal))),
-            TimeSpan.FromMilliseconds(50),
-            TimeSpan.FromMilliseconds(timeoutMs),
-            () => new TimeoutException($"Timed out waiting for [COMMAND EXIT] {key}."));
+            timeoutMs,
+            msg: $"Timed out waiting for [COMMAND EXIT] {key}.");
     }
 }
