@@ -1,9 +1,6 @@
 using System.Collections;
 using System.Linq.Expressions;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using static UmlAiGen.Sdk.Extensions.ObservableExtensions;
@@ -12,7 +9,8 @@ namespace UmlAiGen.Sdk.Automation;
 
 public sealed class ComponentAutomation<TPage, TVm>(
     TPage control,
-    AutomationLoggerProvider loggerProvider)
+    AutomationLoggerProvider loggerProvider,
+    IComponentAutomationDriver driver)
     where TPage : Control
     where TVm : class
 {
@@ -31,36 +29,11 @@ public sealed class ComponentAutomation<TPage, TVm>(
             msg: $"Timed out waiting for [COMMAND EXIT] {key}.");
     }
 
-    public Task Click(ISelector selector)
-    {
-        var target = selector.Find(control);
-        if (!target.IsVisible || !target.IsEnabled)
-            throw new InvalidOperationException($"{target.GetType().Name} is not clickable.");
+    public Task Click(ISelector selector) =>
+        driver.Click(selector.Find(control));
 
-        var topLevel = TopLevel.GetTopLevel(target)
-                       ?? throw new InvalidOperationException($"{target.GetType().Name} has no TopLevel.");
-
-        var localCenter = new Point(target.Bounds.Width / 2, target.Bounds.Height / 2);
-        var point = target.TranslatePoint(localCenter, topLevel)
-                    ?? throw new InvalidOperationException($"Cannot map {target.GetType().Name} to window.");
-
-        topLevel.MouseMove(point);
-        topLevel.MouseDown(point, MouseButton.Left);
-        topLevel.MouseUp(point, MouseButton.Left);
-        return Task.CompletedTask;
-    }
-
-    public Task Fill(ISelector selector, string text)
-    {
-        var textBox = (TextBox)selector.Find(control);
-        var topLevel = TopLevel.GetTopLevel(textBox)
-                       ?? throw new InvalidOperationException("TextBox has no TopLevel.");
-
-        textBox.Focus();
-        textBox.Text = "";
-        topLevel.KeyTextInput(text);
-        return Task.CompletedTask;
-    }
+    public Task Fill(ISelector selector, string text) =>
+        driver.Fill((TextBox)selector.Find(control), text);
 
     public Task Select(ISelector selector, object? value)
     {
@@ -90,7 +63,7 @@ public sealed class ComponentAutomation<TPage, TVm>(
             msg: $"Timed out waiting for {typeof(TDialog).Name}.");
         var dialog = topLevel.GetVisualDescendants().OfType<TDialog>().Single();
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-        await body(new ComponentAutomation<TDialog, TDialogVm>(dialog, loggerProvider));
+        await body(new ComponentAutomation<TDialog, TDialogVm>(dialog, loggerProvider, driver));
     }
 
     private IReadOnlyList<TItem> ItemsSync<TItem>(ISelector selector) =>
