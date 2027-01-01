@@ -34,7 +34,7 @@ public class LoginE2ETests
         await _e.Page.Fill(x => x.Password, "admin");
         await _e.ClearCommandLog();
         await _e.Page.ClickCommand(x => x.LoginCommand);
-        await _e.WaitForCommand(x => x.LoginCommand);
+        await _e.Page.WaitForCommand(x => x.LoginCommand);
     }
 
 }

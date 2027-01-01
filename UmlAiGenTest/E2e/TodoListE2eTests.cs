@@ -24,7 +24,7 @@ public class TodoListE2ETests
     {
         PageTestHarness.SetupMocks();
         _e = await PageTestHarness.OpenAsync<TodoListPageView, TodoListPageViewModel>(
-            e => e.WaitForCommand(x => x.LoadCommand));
+            e => e.Page.WaitForCommand(x => x.LoadCommand));
     }
 
     [TearDown]
@@ -57,7 +57,7 @@ public class TodoListE2ETests
             await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.WaitForCommand(x => x.NewCommand);
+        await _e.Page.WaitForCommand(x => x.NewCommand);
 
         var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
@@ -80,7 +80,7 @@ public class TodoListE2ETests
             await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.WaitForCommand(x => x.EditCommand);
+        await _e.Page.WaitForCommand(x => x.EditCommand);
 
         var items = await _e.Page.Items(x => x.Items);
         items.Should().ContainSingle(x =>
@@ -101,7 +101,7 @@ public class TodoListE2ETests
             await _e.ClearCommandLog();
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Delete"));
         });
-        await _e.WaitForCommand(x => x.DeleteCommand);
+        await _e.Page.WaitForCommand(x => x.DeleteCommand);
 
         var items = await _e.Page.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length - 1);
@@ -121,7 +121,7 @@ public class TodoListE2ETests
             await _e.ClearCommandLog();
             await d.ClickCommand(x => x.RunCommand);
         });
-        await _e.WaitForCommand(x => x.GroupByNameCommand);
+        await _e.Page.WaitForCommand(x => x.GroupByNameCommand);
 
         var items = await _e.Page.Items(x => x.GroupByNameResults);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length);

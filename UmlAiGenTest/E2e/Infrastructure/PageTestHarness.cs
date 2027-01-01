@@ -40,9 +40,10 @@ public static class PageTestHarness
             () => new TimeoutException($"Timed out waiting for {typeof(TView).Name}."));
         var control = root.GetVisualDescendants().OfType<TView>().Single();
         await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
+        var loggerProvider = app.Container.Resolve<AutomationLoggerProvider>();
         var application = new ApplicationAutomation<TView, TVm>(
-            app.Container.Resolve<AutomationLoggerProvider>(),
-            new ComponentAutomation<TView, TVm>(control));
+            loggerProvider,
+            new ComponentAutomation<TView, TVm>(control, loggerProvider));
         await waitForReady(application);
         return application;
     }

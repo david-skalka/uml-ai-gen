@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq.Expressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -9,11 +10,26 @@ using static UmlAiGen.Sdk.Extensions.ObservableExtensions;
 
 namespace UmlAiGen.Sdk.Automation;
 
-public sealed class ComponentAutomation<TPage, TVm>(TPage control)
+public sealed class ComponentAutomation<TPage, TVm>(
+    TPage control,
+    AutomationLoggerProvider loggerProvider)
     where TPage : Control
     where TVm : class
 {
     public TVm Vm => (TVm)control.DataContext!;
+
+    public async Task WaitForCommand(
+        Expression<Func<TVm, object>> command,
+        int timeoutMs = 2000)
+    {
+        var key = $"{typeof(TVm).Name}.{((MemberExpression)command.Body).Member.Name}";
+        await WaitUntilAsync(
+            _ => Task.FromResult(loggerProvider.Messages.Any(m =>
+                m.Contains("[COMMAND EXIT]", StringComparison.Ordinal)
+                && m.Contains(key, StringComparison.Ordinal))),
+            timeoutMs,
+            msg: $"Timed out waiting for [COMMAND EXIT] {key}.");
+    }
 
     public Task Click(ISelector selector)
     {
@@ -74,7 +90,7 @@ public sealed class ComponentAutomation<TPage, TVm>(TPage control)
             msg: $"Timed out waiting for {typeof(TDialog).Name}.");
         var dialog = topLevel.GetVisualDescendants().OfType<TDialog>().Single();
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-        await body(new ComponentAutomation<TDialog, TDialogVm>(dialog));
+        await body(new ComponentAutomation<TDialog, TDialogVm>(dialog, loggerProvider));
     }
 
     private IReadOnlyList<TItem> ItemsSync<TItem>(ISelector selector) =>

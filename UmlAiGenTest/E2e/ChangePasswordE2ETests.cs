@@ -44,7 +44,7 @@ public class ChangePasswordE2ETests
         {
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Ok"));
         });
-        await _e.WaitForCommand(x => x.ChangePasswordCommand);
+        await _e.Page.WaitForCommand(x => x.ChangePasswordCommand);
     }
 
 }

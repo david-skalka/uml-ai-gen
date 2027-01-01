@@ -25,7 +25,7 @@ public class UsersE2ETests
     {
         PageTestHarness.SetupMocks();
         _e = await PageTestHarness.OpenAsync<UsersPageView, UsersPageViewModel>(
-            e => e.WaitForCommand(x => x.LoadCommand));
+            e => e.Page.WaitForCommand(x => x.LoadCommand));
     }
 
     [TearDown]
@@ -58,7 +58,7 @@ public class UsersE2ETests
             await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.WaitForCommand(x => x.NewCommand);
+        await _e.Page.WaitForCommand(x => x.NewCommand);
 
         var users = await _e.Page.Items(x => x.Items);
         users.Should().Contain(u => u.Login == "alice");
@@ -79,7 +79,7 @@ public class UsersE2ETests
             await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.WaitForCommand(x => x.EditCommand);
+        await _e.Page.WaitForCommand(x => x.EditCommand);
 
         var users = await _e.Page.Items(x => x.Items);
         users.Should().Contain(u => u.Login == "davey");
@@ -99,7 +99,7 @@ public class UsersE2ETests
             await _e.ClearCommandLog();
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Delete"));
         });
-        await _e.WaitForCommand(x => x.DeleteCommand);
+        await _e.Page.WaitForCommand(x => x.DeleteCommand);
 
         var users = await _e.Page.Items(x => x.Items);
         users.Should().NotContain(u => u.Login == "erin");
