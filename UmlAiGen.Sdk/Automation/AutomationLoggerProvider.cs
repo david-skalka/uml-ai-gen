@@ -9,6 +9,13 @@ public sealed class AutomationLoggerProvider : ILoggerProvider
 
     public ILogger CreateLogger(string categoryName) => new Collector(categoryName, Messages);
 
+    public void Clear()
+    {
+        while (Messages.TryDequeue(out _))
+        {
+        }
+    }
+
     public void Dispose()
     {
     }

@@ -11,7 +11,7 @@ namespace UmlAiGenTest.E2e;
 public class LoginE2ETests
 {
 
-    private ApplicationAutomation<LoginPageView, LoginPageViewModel> _e = null!;
+    private ComponentAutomation<LoginPageView, LoginPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
@@ -30,11 +30,10 @@ public class LoginE2ETests
     [Property("Seeder", "UmlAiGenTest.Integration.Seeders.DefaultSeeder")]
     public async Task Login_navigates_home()
     {
-        await _e.Page.Fill(x => x.LoginName, "admin");
-        await _e.Page.Fill(x => x.Password, "admin");
-        await _e.ClearCommandLog();
-        await _e.Page.ClickCommand(x => x.LoginCommand);
-        await _e.Page.WaitForCommand(x => x.LoginCommand);
+        await _e.Fill(x => x.LoginName, "admin");
+        await _e.Fill(x => x.Password, "admin");
+        await _e.ClickCommand(x => x.LoginCommand);
+        await _e.WaitForCommand(x => x.LoginCommand);
     }
 
 }

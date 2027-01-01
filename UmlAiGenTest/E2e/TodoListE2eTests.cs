@@ -17,14 +17,14 @@ namespace UmlAiGenTest.E2e;
 public class TodoListE2ETests
 {
     
-    private ApplicationAutomation<TodoListPageView, TodoListPageViewModel> _e = null!;
+    private ComponentAutomation<TodoListPageView, TodoListPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
         _e = await PageTestHarness.OpenAsync<TodoListPageView, TodoListPageViewModel>(
-            e => e.Page.WaitForCommand(x => x.LoadCommand));
+            e => e.WaitForCommand(x => x.LoadCommand));
     }
 
     [TearDown]
@@ -39,7 +39,7 @@ public class TodoListE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Show()
     {
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
     }
 
@@ -49,17 +49,16 @@ public class TodoListE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create()
     {
-        await _e.Page.ClickCommand(x => x.NewCommand);
-        await _e.Page.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
+        await _e.ClickCommand(x => x.NewCommand);
+        await _e.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
         {
             await d.Fill(x => x.Name, "Shopping");
             await d.Fill(x => x.Description, "Groceries");
-            await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.Page.WaitForCommand(x => x.NewCommand);
+        await _e.WaitForCommand(x => x.NewCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length + 1);
         items.Should().Contain(x => x.Name == "Shopping");
     }
@@ -71,18 +70,17 @@ public class TodoListE2ETests
     public async Task Edit()
     {
         var original = DefaultSeeder.TodoLists[0];
-        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
-        await _e.Page.ClickCommand(x => x.EditCommand);
-        await _e.Page.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
+        await _e.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.ClickCommand(x => x.EditCommand);
+        await _e.UseDialog<DialogTodoListEditView, DialogTodoListEditViewModel>(async d =>
         {
             await d.Fill(x => x.Name, "Updated");
             await d.Fill(x => x.Description, "After");
-            await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.Page.WaitForCommand(x => x.EditCommand);
+        await _e.WaitForCommand(x => x.EditCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().ContainSingle(x =>
             x.Id == original.Id && x.Name == "Updated" && x.Description == "After");
     }
@@ -94,16 +92,15 @@ public class TodoListE2ETests
     public async Task Delete()
     {
         var original = DefaultSeeder.TodoLists[0];
-        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
-        await _e.Page.ClickCommand(x => x.DeleteCommand);
-        await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+        await _e.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.ClickCommand(x => x.DeleteCommand);
+        await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
-            await _e.ClearCommandLog();
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Delete"));
         });
-        await _e.Page.WaitForCommand(x => x.DeleteCommand);
+        await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length - 1);
         items.Should().NotContain(x => x.Id == original.Id);
     }
@@ -114,16 +111,15 @@ public class TodoListE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task GroupByName()
     {
-        await _e.Page.Click(new PropertySelector(HeaderedContentControl.HeaderProperty, h => h is "GroupByName"));
-        await _e.Page.ClickCommand(x => x.GroupByNameCommand);
-        await _e.Page.UseDialog<DialogGroupByNameView, DialogGroupByNameViewModel>(async d =>
+        await _e.Click(new PropertySelector(HeaderedContentControl.HeaderProperty, h => h is "GroupByName"));
+        await _e.ClickCommand(x => x.GroupByNameCommand);
+        await _e.UseDialog<DialogGroupByNameView, DialogGroupByNameViewModel>(async d =>
         {
-            await _e.ClearCommandLog();
             await d.ClickCommand(x => x.RunCommand);
         });
-        await _e.Page.WaitForCommand(x => x.GroupByNameCommand);
+        await _e.WaitForCommand(x => x.GroupByNameCommand);
 
-        var items = await _e.Page.Items(x => x.GroupByNameResults);
+        var items = await _e.Items(x => x.GroupByNameResults);
         items.Should().HaveCount(DefaultSeeder.TodoLists.Length);
     }
 

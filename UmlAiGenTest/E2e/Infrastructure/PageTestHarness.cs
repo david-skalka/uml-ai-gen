@@ -15,13 +15,15 @@ namespace UmlAiGenTest.E2e.Infrastructure;
 
 public static class PageTestHarness
 {
-    public static async Task<ApplicationAutomation<TView, TVm>> OpenAsync<TView, TVm>(
-        Func<ApplicationAutomation<TView, TVm>, Task> waitForReady)
+    public static async Task<ComponentAutomation<TView, TVm>> OpenAsync<TView, TVm>(
+        Func<ComponentAutomation<TView, TVm>, Task> waitForReady)
         where TView : Control
         where TVm : class
     {
         var app = (E2EApp)Application.Current!;
         var identity = app.Container.Resolve<IdentityService>();
+        var loggerProvider = app.Container.Resolve<AutomationLoggerProvider>();
+        loggerProvider.Clear();
 
         identity.Clear();
         if (TestContext.CurrentContext.Test.Properties.Get("MockAppUser") is string appUser)
@@ -40,10 +42,7 @@ public static class PageTestHarness
             () => new TimeoutException($"Timed out waiting for {typeof(TView).Name}."));
         var control = root.GetVisualDescendants().OfType<TView>().Single();
         await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
-        var loggerProvider = app.Container.Resolve<AutomationLoggerProvider>();
-        var application = new ApplicationAutomation<TView, TVm>(
-            loggerProvider,
-            new ComponentAutomation<TView, TVm>(control, loggerProvider));
+        var application = new ComponentAutomation<TView, TVm>(control, loggerProvider);
         await waitForReady(application);
         return application;
     }

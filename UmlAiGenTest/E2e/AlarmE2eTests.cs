@@ -16,14 +16,14 @@ namespace UmlAiGenTest.E2e;
 public class AlarmE2ETests
 {
     
-    private ApplicationAutomation<AlarmPageView, AlarmPageViewModel> _e = null!;
+    private ComponentAutomation<AlarmPageView, AlarmPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
         _e = await PageTestHarness.OpenAsync<AlarmPageView, AlarmPageViewModel>(
-            e => e.Page.WaitForCommand(x => x.LoadCommand));
+            e => e.WaitForCommand(x => x.LoadCommand));
     }
 
     [TearDown]
@@ -38,7 +38,7 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Show()
     {
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length);
     }
 
@@ -48,17 +48,16 @@ public class AlarmE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Create()
     {
-        await _e.Page.ClickCommand(x => x.NewCommand);
-        await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+        await _e.ClickCommand(x => x.NewCommand);
+        await _e.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
             await d.Fill(x => x.AlarmTitle, "Morning run");
             await d.Fill(x => x.Time, "2026-05-24 07:30");
-            await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.Page.WaitForCommand(x => x.NewCommand);
+        await _e.WaitForCommand(x => x.NewCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length + 1);
     }
 
@@ -69,18 +68,17 @@ public class AlarmE2ETests
     public async Task Edit()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
-        await _e.Page.ClickCommand(x => x.EditCommand);
-        await _e.Page.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
+        await _e.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.ClickCommand(x => x.EditCommand);
+        await _e.UseDialog<DialogAlarmEditView, DialogAlarmEditViewModel>(async d =>
         {
             await d.Fill(x => x.AlarmTitle, "Updated");
             await d.Fill(x => x.Time, "2026-05-23 09:00");
-            await _e.ClearCommandLog();
             await d.ClickCommand(x => x.SaveCommand);
         });
-        await _e.Page.WaitForCommand(x => x.EditCommand);
+        await _e.WaitForCommand(x => x.EditCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().ContainSingle(x => x.Id == original.Id && x.Title == "Updated");
     }
 
@@ -91,16 +89,15 @@ public class AlarmE2ETests
     public async Task Delete()
     {
         var original = DefaultSeeder.Alarms[0];
-        await _e.Page.SelectRow(x => x.Items, x => x.Id == original.Id);
-        await _e.Page.ClickCommand(x => x.DeleteCommand);
-        await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+        await _e.SelectRow(x => x.Items, x => x.Id == original.Id);
+        await _e.ClickCommand(x => x.DeleteCommand);
+        await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
-            await _e.ClearCommandLog();
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Delete"));
         });
-        await _e.Page.WaitForCommand(x => x.DeleteCommand);
+        await _e.WaitForCommand(x => x.DeleteCommand);
 
-        var items = await _e.Page.Items(x => x.Items);
+        var items = await _e.Items(x => x.Items);
         items.Should().HaveCount(DefaultSeeder.Alarms.Length - 1);
         items.Should().NotContain(x => x.Id == original.Id);
     }

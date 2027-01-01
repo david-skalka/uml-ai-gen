@@ -14,7 +14,7 @@ namespace UmlAiGenTest.E2e;
 public class ChangePasswordE2ETests
 {
     
-    private ApplicationAutomation<ChangePasswordPageView, ChangePasswordPageViewModel> _e = null!;
+    private ComponentAutomation<ChangePasswordPageView, ChangePasswordPageViewModel> _e = null!;
 
     [SetUp]
     public async Task SetUp()
@@ -35,16 +35,15 @@ public class ChangePasswordE2ETests
     [Property("MockAppUser", "admin;Admin")]
     public async Task Change_password_shows_success()
     {
-        await _e.Page.Fill(x => x.OldPassword, "admin");
-        await _e.Page.Fill(x => x.NewPassword, "newpass12");
-        await _e.Page.Fill(x => x.ConfirmNewPassword, "newpass12");
-        await _e.ClearCommandLog();
-        await _e.Page.ClickCommand(x => x.ChangePasswordCommand);
-        await _e.Page.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
+        await _e.Fill(x => x.OldPassword, "admin");
+        await _e.Fill(x => x.NewPassword, "newpass12");
+        await _e.Fill(x => x.ConfirmNewPassword, "newpass12");
+        await _e.ClickCommand(x => x.ChangePasswordCommand);
+        await _e.UseDialog<DialogNotificationView, DialogNotificationViewModel>(async d =>
         {
             await d.Click(new PropertySelector(ContentControl.ContentProperty, c => c is "Ok"));
         });
-        await _e.Page.WaitForCommand(x => x.ChangePasswordCommand);
+        await _e.WaitForCommand(x => x.ChangePasswordCommand);
     }
 
 }
