@@ -42,9 +42,9 @@ public static class PageTestHarness
             () => new TimeoutException($"Timed out waiting for {typeof(TView).Name}."));
         var control = root.GetVisualDescendants().OfType<TView>().Single();
         await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
-        var application = new ComponentAutomation<TView, TVm>(control, loggerProvider);
-        await waitForReady(application);
-        return application;
+        var page = new ComponentAutomation<TView, TVm>(control, loggerProvider);
+        await waitForReady(page);
+        return page;
     }
 
     public static void TeardownMocks()

@@ -1,6 +1,6 @@
 using Avalonia.Headless.NUnit;
-using UmlAiGen.Sdk.Automation;
-using UmlAiGen.Sdk.Extensions;
+using FluentAssertions;
+using UmlAiGen.Automation;
 using UmlAiGen.ViewModels.Login;
 using UmlAiGen.Views.Login;
 using UmlAiGenTest.E2e.Infrastructure;
@@ -11,13 +11,15 @@ namespace UmlAiGenTest.E2e;
 public class LoginE2ETests
 {
 
-    private ComponentAutomation<LoginPageView, LoginPageViewModel> _e = null!;
+    private LoginComponentAutomation _e = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         PageTestHarness.SetupMocks();
-        _e = await PageTestHarness.OpenAsync<LoginPageView, LoginPageViewModel>(_ => Task.CompletedTask);
+        _e = new LoginComponentAutomation(
+            await PageTestHarness.OpenAsync<LoginPageView, LoginPageViewModel>(
+                _ => Task.CompletedTask));
     }
 
     [TearDown]
@@ -30,10 +32,9 @@ public class LoginE2ETests
     [Property("Seeder", "UmlAiGenTest.Integration.Seeders.DefaultSeeder")]
     public async Task Login_navigates_home()
     {
-        await _e.Fill(x => x.LoginName, "admin");
-        await _e.Fill(x => x.Password, "admin");
-        await _e.ClickCommand(x => x.LoginCommand);
-        await _e.WaitForCommand(x => x.LoginCommand);
+        await _e.LoginAsync("admin", "admin");
+
+        _e.Vm.ValidationErrors.Should().BeEmpty();
     }
 
 }
