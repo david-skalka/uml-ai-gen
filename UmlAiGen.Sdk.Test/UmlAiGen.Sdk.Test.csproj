@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\UmlAiGen.Sdk\UmlAiGen.Sdk.csproj" />
+    </ItemGroup>
+
+</Project>

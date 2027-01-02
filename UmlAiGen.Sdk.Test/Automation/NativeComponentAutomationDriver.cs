@@ -2,8 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using UmlAiGen.Sdk.Automation;
 
-namespace UmlAiGen.Sdk.Automation;
+namespace UmlAiGen.Sdk.Test.Automation;
 
 public sealed class NativeComponentAutomationDriver : IComponentAutomationDriver
 {

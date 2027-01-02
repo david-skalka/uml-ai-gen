@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using UmlAiGen;
 using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Test.Automation;
 using UmlAiGen.Services;
 using UmlAiGenApi;
 using UmlAiGenTest.Integration.Infrastructure;
