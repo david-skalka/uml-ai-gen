@@ -6,7 +6,7 @@
         <Configuration>
           <Format>cobertura</Format>
           <Exclude>[*]UmlAiGen.Program,[*]UmlAiGen.Api.*,[*]UmlAiGen.Utils.ApiExceptionExtensions,[*]UmlAiGen.Services.ErrorHandlerService</Exclude>
-          <ExcludeByFile>**/Migrations/**</ExcludeByFile>
+          <ExcludeByFile>**/Migrations/**,**/*.axaml</ExcludeByFile>
         </Configuration>
       </DataCollector>
     </DataCollectors>
