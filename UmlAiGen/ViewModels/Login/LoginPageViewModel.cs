@@ -15,11 +15,11 @@ public partial class LoginPageViewModel : ObservableObject
     private readonly MessageBus _messageBus;
     private readonly IRegionManager _regionManager;
 
-    [ObservableProperty] private string _loginName = "";
+    [ObservableProperty] public partial string LoginName { get; set; } = "";
 
-    [ObservableProperty] private string _password = "";
+    [ObservableProperty] public partial string Password { get; set; } = "";
 
-    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> ValidationErrors { get; set; } = [];
 
     public LoginPageViewModel(
         IUmlAiGenApi api,

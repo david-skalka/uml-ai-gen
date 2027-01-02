@@ -11,9 +11,9 @@ public partial class GalleryPageViewModel : ObservableObject, INavigationAware
 {
     private readonly IUmlAiGenApi _api;
 
-    [ObservableProperty] private ObservableCollection<GalleryItemDto> _items = [];
+    [ObservableProperty] public partial ObservableCollection<GalleryItemDto> Items { get; set; } = [];
 
-    [ObservableProperty] private int _resultCount;
+    [ObservableProperty] public partial int ResultCount { get; set; }
 
     public GalleryPageViewModel(
         IUmlAiGenApi api,

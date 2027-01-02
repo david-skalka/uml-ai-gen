@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using UmlAiGenApi.Models;
 using UmlAiGenTest.Integration.Seeders;
 

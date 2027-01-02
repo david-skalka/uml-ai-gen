@@ -14,13 +14,13 @@ public partial class ChangePasswordPageViewModel : ObservableObject
     private readonly AppOverlayDialogService _dialogService;
     private readonly LoadingService _loadingService;
 
-    [ObservableProperty] private string _confirmNewPassword = "";
+    [ObservableProperty] public partial string ConfirmNewPassword { get; set; } = "";
 
-    [ObservableProperty] private string _newPassword = "";
+    [ObservableProperty] public partial string NewPassword { get; set; } = "";
 
-    [ObservableProperty] private string _oldPassword = "";
+    [ObservableProperty] public partial string OldPassword { get; set; } = "";
 
-    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> ValidationErrors { get; set; } = [];
 
     public ChangePasswordPageViewModel(
         IUmlAiGenApi api,

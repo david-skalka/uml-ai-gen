@@ -10,7 +10,7 @@ public sealed partial class DialogGroupByNameViewModel : DialogViewModelBase
 {
     private readonly IUmlAiGenApi _api;
 
-    [ObservableProperty] private bool _includeArchived;
+    [ObservableProperty] public partial bool IncludeArchived { get; set; }
 
     public DialogGroupByNameViewModel(
         IUmlAiGenApi api,

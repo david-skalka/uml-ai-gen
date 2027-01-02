@@ -14,7 +14,7 @@ public partial class TodoListPageViewModel : ObservableObject, INavigationAware
     private readonly IUmlAiGenApi _api;
     private readonly AppOverlayDialogService _dialogService;
 
-    [ObservableProperty] private TodoListDto? _selectedItem;
+    [ObservableProperty] public partial TodoListDto? SelectedItem { get; set; }
 
     public TodoListPageViewModel(
         IUmlAiGenApi api,

@@ -13,9 +13,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IdentityService _identity;
     private readonly IRegionManager _regionManager;
 
-    [ObservableProperty] private bool _isAuthenticated;
+    [ObservableProperty] public partial bool IsAuthenticated { get; set; }
 
-    [ObservableProperty] private string? _role;
+    [ObservableProperty] public partial string? Role { get; set; }
 
     public MainWindowViewModel(
         IRegionManager regionManager,

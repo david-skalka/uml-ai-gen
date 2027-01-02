@@ -11,13 +11,13 @@ public sealed partial class DialogTodoListEditViewModel : DialogViewModelBase
 {
     private readonly IUmlAiGenApi _api;
 
-    [ObservableProperty] private string _description = string.Empty;
+    [ObservableProperty] public partial string Description { get; set; } = string.Empty;
 
     private int _id;
 
-    [ObservableProperty] private string _name = string.Empty;
+    [ObservableProperty] public partial string Name { get; set; } = string.Empty;
 
-    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> ValidationErrors { get; set; } = [];
 
     public DialogTodoListEditViewModel(
         IUmlAiGenApi api,

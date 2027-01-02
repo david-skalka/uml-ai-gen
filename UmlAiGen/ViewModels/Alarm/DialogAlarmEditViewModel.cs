@@ -11,13 +11,13 @@ public sealed partial class DialogAlarmEditViewModel : DialogViewModelBase
 {
     private readonly IUmlAiGenApi _api;
 
-    [ObservableProperty] private string _alarmTitle = string.Empty;
+    [ObservableProperty] public partial string AlarmTitle { get; set; } = string.Empty;
 
     private int _id;
 
-    [ObservableProperty] private DateTimeOffset _time;
+    [ObservableProperty] public partial DateTimeOffset Time { get; set; }
 
-    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> ValidationErrors { get; set; } = [];
 
     public DialogAlarmEditViewModel(
         IUmlAiGenApi api,

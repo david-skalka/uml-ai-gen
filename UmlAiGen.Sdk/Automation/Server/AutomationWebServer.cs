@@ -108,7 +108,9 @@ public sealed class AutomationWebServer : IAsyncDisposable
 
     private static async Task<Control> FindViewControlAsync(Type viewType)
     {
-        var root = ((IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!).MainWindow!;
+        if (Application.Current!.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime lifetime)
+            throw new InvalidOperationException("Classic desktop application lifetime is required.");
+        var root = lifetime.MainWindow!;
         await WaitUntilAsync(
             async _ => await Dispatcher.UIThread.InvokeAsync(() =>
                 root.GetVisualDescendants().Any(viewType.IsInstanceOfType)),

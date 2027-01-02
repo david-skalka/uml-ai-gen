@@ -13,13 +13,13 @@ public sealed partial class DialogUserEditViewModel : DialogViewModelBase
 
     private int _id;
 
-    [ObservableProperty] private string _loginName = string.Empty;
+    [ObservableProperty] public partial string LoginName { get; set; } = string.Empty;
 
-    [ObservableProperty] private string _password = string.Empty;
+    [ObservableProperty] public partial string Password { get; set; } = string.Empty;
 
-    [ObservableProperty] private string _role = AppRoles.User;
+    [ObservableProperty] public partial string Role { get; set; } = AppRoles.User;
 
-    [ObservableProperty] private IReadOnlyList<string> _validationErrors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> ValidationErrors { get; set; } = [];
 
     public DialogUserEditViewModel(
         IUmlAiGenApi api,

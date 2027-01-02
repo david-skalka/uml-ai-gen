@@ -10,7 +10,8 @@ public static class AutomationAppBuilderExtensions
         string url) =>
         builder.AfterSetup(b =>
         {
-            var lifetime = (IControlledApplicationLifetime)b.Instance!.ApplicationLifetime!;
+            if (b.Instance!.ApplicationLifetime is not IControlledApplicationLifetime lifetime)
+                return;
             AutomationWebServer? server = null;
             lifetime.Startup += async (_, _) =>
             {

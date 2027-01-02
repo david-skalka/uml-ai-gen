@@ -14,7 +14,7 @@ public partial class UsersPageViewModel : ObservableObject, INavigationAware
     private readonly IUmlAiGenApi _api;
     private readonly AppOverlayDialogService _dialogService;
 
-    [ObservableProperty] private UserDto _selectedItem = null!;
+    [ObservableProperty] public partial UserDto SelectedItem { get; set; } = null!;
 
     public UsersPageViewModel(
         IUmlAiGenApi api,

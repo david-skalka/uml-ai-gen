@@ -15,15 +15,15 @@ public class DialogButton(string label, ButtonResult result)
 
 public sealed partial class DialogNotificationViewModel : ObservableObject, IDialogAware, ICloseableDialog
 {
-    [ObservableProperty] private ObservableCollection<DialogButton> _buttons = [];
+    [ObservableProperty] public partial ObservableCollection<DialogButton> Buttons { get; set; } = [];
 
-    [ObservableProperty] private IReadOnlyList<string> _errors = [];
+    [ObservableProperty] public partial IReadOnlyList<string> Errors { get; set; } = [];
 
-    [ObservableProperty] private bool _hasErrors;
+    [ObservableProperty] public partial bool HasErrors { get; set; }
 
-    [ObservableProperty] private string _message = string.Empty;
+    [ObservableProperty] public partial string Message { get; set; } = string.Empty;
 
-    [ObservableProperty] private string _title = string.Empty;
+    [ObservableProperty] public partial string Title { get; set; } = string.Empty;
 
     public DialogNotificationViewModel(CommandFactory commandFactory)
     {

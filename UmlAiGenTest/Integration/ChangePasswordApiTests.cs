@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-
 namespace UmlAiGenTest.Integration;
 
 public class ChangePasswordApiTests : IntegrationApiTests

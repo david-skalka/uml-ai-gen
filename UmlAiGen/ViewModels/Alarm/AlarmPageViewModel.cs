@@ -14,7 +14,7 @@ public partial class AlarmPageViewModel : ObservableObject, INavigationAware
     private readonly IUmlAiGenApi _api;
     private readonly AppOverlayDialogService _dialogService;
 
-    [ObservableProperty] private AlarmDto? _selectedItem;
+    [ObservableProperty] public partial AlarmDto? SelectedItem { get; set; }
 
     public AlarmPageViewModel(
         IUmlAiGenApi api,
