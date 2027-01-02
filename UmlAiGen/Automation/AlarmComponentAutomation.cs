@@ -9,6 +9,7 @@ using UmlAiGen.Views.Dialogs;
 
 namespace UmlAiGen.Automation;
 
+[AutomationView(typeof(AlarmPageView))]
 public sealed class AlarmComponentAutomation(
     ComponentAutomation<AlarmPageView, AlarmPageViewModel> page)
 {

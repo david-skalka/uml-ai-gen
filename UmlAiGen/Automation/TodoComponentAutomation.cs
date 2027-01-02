@@ -10,6 +10,7 @@ using UmlAiGen.Views.TodoList;
 
 namespace UmlAiGen.Automation;
 
+[AutomationView(typeof(TodoListPageView))]
 public sealed class TodoComponentAutomation(
     ComponentAutomation<TodoListPageView, TodoListPageViewModel> page)
 {

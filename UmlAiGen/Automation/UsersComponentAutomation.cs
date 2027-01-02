@@ -10,6 +10,7 @@ using UmlAiGen.Views.Users;
 
 namespace UmlAiGen.Automation;
 
+[AutomationView(typeof(UsersPageView))]
 public sealed class UsersComponentAutomation(
     ComponentAutomation<UsersPageView, UsersPageViewModel> page)
 {

@@ -8,6 +8,7 @@ using Refit;
 using Serilog;
 using ShadUI;
 using UmlAiGen.Infrastructure;
+using UmlAiGen.Sdk.Automation;
 using UmlAiGen.Sdk.Controls;
 using UmlAiGen.Services;
 using UmlAiGen.ViewModels.Alarm;
@@ -82,7 +83,11 @@ public class App : PrismApplication
                 new ApiLogSink(_httpClient.BaseAddress!.ToString(), () => _identity.Token, 250),
                 restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Debug)
             .CreateLogger();
-        var loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog());
+        var automationLoggerProvider = new AutomationLoggerProvider();
+        containerRegistry.RegisterInstance(automationLoggerProvider);
+        var loggerFactory = LoggerFactory.Create(builder => builder
+            .AddSerilog()
+            .AddProvider(automationLoggerProvider));
         containerRegistry.RegisterInstance(loggerFactory);
         containerRegistry.Register(typeof(ILogger<>), typeof(Logger<>));
         AsyncImageBehavior.Logger = loggerFactory.CreateLogger(typeof(AsyncImageBehavior).FullName!);

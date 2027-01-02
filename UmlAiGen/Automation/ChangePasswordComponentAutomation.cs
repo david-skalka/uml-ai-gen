@@ -8,6 +8,7 @@ using UmlAiGen.Views.Dialogs;
 
 namespace UmlAiGen.Automation;
 
+[AutomationView(typeof(ChangePasswordPageView))]
 public sealed class ChangePasswordComponentAutomation(
     ComponentAutomation<ChangePasswordPageView, ChangePasswordPageViewModel> page)
 {

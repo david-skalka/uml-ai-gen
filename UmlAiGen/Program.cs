@@ -1,7 +1,10 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using CommandLine;
 using UmlAiGen.Infrastructure;
+using UmlAiGen.Sdk.Automation;
+using UmlAiGen.Sdk.Automation.Server;
 using UmlAiGen.Services;
 
 namespace UmlAiGen;
@@ -26,6 +29,11 @@ internal static class Program
             .WithInterFont()
             .LogToTrace()
             .UsePlatformDetect()
+            .UseAutomation(
+                AppDomain.CurrentDomain.GetAssemblies()
+                    .SelectMany(a => a.GetTypes())
+                    .Where(t => t.GetCustomAttribute<AutomationViewAttribute>() is not null),
+                appOpts.AutomationUrl)
             .StartWithClassicDesktopLifetime(args);
     }
 }

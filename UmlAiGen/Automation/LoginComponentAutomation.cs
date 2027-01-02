@@ -5,6 +5,7 @@ using UmlAiGen.Views.Login;
 
 namespace UmlAiGen.Automation;
 
+[AutomationView(typeof(LoginPageView))]
 public sealed class LoginComponentAutomation(
     ComponentAutomation<LoginPageView, LoginPageViewModel> page)
 {
